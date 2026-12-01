@@ -62,17 +62,22 @@ test(
       await page.screenshot({ path: join(artifacts, filename), fullPage: true });
     }
 
-    async function reloadLibrary() {
+    async function loadLibrary(navigate: () => Promise<unknown>, profileName: string) {
+      const started = Date.now();
       const [response] = await Promise.all([
         page.waitForResponse(
           (response) => response.url() === base + "/api/activities" &&
             response.request().method() === "GET",
           { timeout: 20000 },
         ),
-        page.reload(),
+        navigate(),
       ]);
-      assert.ok(response.ok(), `Library reload returned HTTP ${response.status()}`);
-      await expect(page.getByRole("button", { name: "Novo livro" })).toBeEnabled({ timeout: 15000 });
+      assert.ok(response.ok(), `Library request returned HTTP ${response.status()} for ${profileName}`);
+      await expect(page).toHaveURL(base + "/Livros");
+      await expect(page.getByRole("heading", { name: "Livros", exact: true })).toBeVisible();
+      await expect(page.locator("main header").getByText(profileName, { exact: true })).toBeVisible();
+      await expect(page.getByRole("button", { name: "Novo livro", exact: true })).toBeEnabled({ timeout: 15000 });
+      console.log(`Library ready for ${profileName} in ${Date.now() - started}ms (HTTP ${response.status()})`);
     }
 
     async function setTheme(dark: boolean) {
@@ -457,9 +462,8 @@ test(
         ),
       );
       // The dedicated library uses the same profile-scoped activity data.
-      await page.getByRole("link", { name: "Livros", exact: true }).click();
-      await expect(page).toHaveURL(base + "/Livros");
-      await expect(page.getByRole("heading", { name: "Livros", exact: true })).toBeVisible();
+      await expect(page.getByRole("button", { name: "Pessoa um", exact: true })).toBeVisible();
+      await loadLibrary(() => page.getByRole("link", { name: "Livros", exact: true }).click(), "Pessoa um");
       await page.getByRole("button", { name: "Novo livro" }).click();
       await page.getByLabel("Título", { exact: true }).fill("Livro de teste");
       const formStatus = page.getByRole("combobox", { name: "Status do livro" });
@@ -476,7 +480,7 @@ test(
       const reading = page.locator('[data-slot="kanban-column"][data-value="Em andamento"]');
       const read = page.locator('[data-slot="kanban-column"][data-value="Concluído"]');
       await expect(want.getByText("Livro de teste", { exact: true })).toBeVisible();
-      await reloadLibrary();
+      await loadLibrary(() => page.reload(), "Pessoa um");
       await expect(want.getByText("Livro de teste", { exact: true })).toBeVisible();
       const bookStatus = page.getByRole("combobox", { name: "Status de Livro de teste" });
       await bookStatus.press("ArrowDown");
@@ -495,15 +499,16 @@ test(
       await page.mouse.move(target.x + target.width / 2, target.y + target.height / 2, { steps: 20 });
       await page.mouse.up();
       await expect(read.getByText("Livro de teste", { exact: true })).toBeVisible();
-      await reloadLibrary();
+      await loadLibrary(() => page.reload(), "Pessoa um");
       await expect(read.getByText("Livro de teste", { exact: true })).toBeVisible();
       await capture("books-desktop.png");
       await page.getByRole("link", { name: "O que fazer?", exact: true }).click();
       await page.locator(".profile-menu__trigger").click();
       await page.getByRole("link", { name: /Trocar perfil/ }).click();
       await page.getByRole("button", { name: "Novo nome", exact: true }).click();
-      await page.getByRole("link", { name: "Livros", exact: true }).click();
-      await expect(page.getByRole("button", { name: "Novo livro" })).toBeEnabled();
+      await expect(page).toHaveURL(base + "/");
+      await expect(page.locator(".profile-menu__trigger")).toHaveText("Novo nome");
+      await loadLibrary(() => page.getByRole("link", { name: "Livros", exact: true }).click(), "Novo nome");
       await expect(page.getByText("Livro de teste", { exact: true })).toHaveCount(0);
       await page.getByRole("link", { name: "O que fazer?", exact: true }).click();
       await page.setViewportSize({ width: 390, height: 844 });
