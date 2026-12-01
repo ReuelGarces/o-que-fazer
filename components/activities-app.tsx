@@ -676,7 +676,6 @@ function ActivitiesAppContent({ profile }: { profile: Profile }) {
             <span>o que fazer<span className="brand-period">.</span></span>
           </a>
           <nav aria-label="Ações da lista" className="topbar-actions">
-            <Link href="/Livros" prefetch={false} className="button button--secondary button--default">Livros</Link>
             <div className="profile-control">
               <ProfileOrb avatar={profile.avatar} size={42} />
               <DropdownMenu
@@ -739,6 +738,10 @@ function ActivitiesAppContent({ profile }: { profile: Profile }) {
                 </div>
               </DropdownMenu>
             </div>
+            <Link href="/Livros" prefetch={false} className="button button--secondary button--default profile-menu__trigger">
+              <span className="profile-menu__name">Livros</span>
+              <span className="profile-menu__chevron"><ArrowRight aria-hidden="true" size={16} /></span>
+            </Link>
             <Button disabled={busy} variant="ghost" onClick={async () => {
               try { await api("logout", { method: "POST" }); router.replace("/login"); router.refresh(); }
               catch (error) { showNotice(error instanceof Error ? error.message : "Não foi possível sair.", "danger"); }
