@@ -738,9 +738,9 @@ function ActivitiesAppContent({ profile }: { profile: Profile }) {
                 </div>
               </DropdownMenu>
             </div>
-            <Link href="/Livros" prefetch={false} className="button button--secondary button--default profile-menu__trigger">
-              <span className="profile-menu__name">Livros</span>
-              <span className="profile-menu__chevron"><ArrowRight aria-hidden="true" size={16} /></span>
+            <Link href="/Livros" prefetch={false} className="button button--secondary button--default books-link">
+              <span className="books-link__name">Livros</span>
+              <span className="books-link__icon"><ArrowRight aria-hidden="true" size={16} /></span>
             </Link>
             <Button disabled={busy} variant="ghost" onClick={async () => {
               try { await api("logout", { method: "POST" }); router.replace("/login"); router.refresh(); }
