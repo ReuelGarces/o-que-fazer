@@ -62,6 +62,19 @@ test(
       await page.screenshot({ path: join(artifacts, filename), fullPage: true });
     }
 
+    async function reloadLibrary() {
+      const [response] = await Promise.all([
+        page.waitForResponse(
+          (response) => response.url() === base + "/api/activities" &&
+            response.request().method() === "GET",
+          { timeout: 20000 },
+        ),
+        page.reload(),
+      ]);
+      assert.ok(response.ok(), `Library reload returned HTTP ${response.status()}`);
+      await expect(page.getByRole("button", { name: "Novo livro" })).toBeEnabled({ timeout: 15000 });
+    }
+
     async function setTheme(dark: boolean) {
       const isDark =
         (await page.locator("html").getAttribute("data-theme")) === "dark";
@@ -463,7 +476,7 @@ test(
       const reading = page.locator('[data-slot="kanban-column"][data-value="Em andamento"]');
       const read = page.locator('[data-slot="kanban-column"][data-value="Concluído"]');
       await expect(want.getByText("Livro de teste", { exact: true })).toBeVisible();
-      await page.reload();
+      await reloadLibrary();
       await expect(want.getByText("Livro de teste", { exact: true })).toBeVisible();
       const bookStatus = page.getByRole("combobox", { name: "Status de Livro de teste" });
       await bookStatus.press("ArrowDown");
@@ -482,7 +495,7 @@ test(
       await page.mouse.move(target.x + target.width / 2, target.y + target.height / 2, { steps: 20 });
       await page.mouse.up();
       await expect(read.getByText("Livro de teste", { exact: true })).toBeVisible();
-      await page.reload();
+      await reloadLibrary();
       await expect(read.getByText("Livro de teste", { exact: true })).toBeVisible();
       await capture("books-desktop.png");
       await page.getByRole("link", { name: "O que fazer?", exact: true }).click();
