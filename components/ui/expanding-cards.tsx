@@ -8,6 +8,7 @@ import {
   Check,
   Circle,
   Clock3,
+  Code2,
   Compass,
   Film,
   GraduationCap,
@@ -17,6 +18,7 @@ import {
   Pencil,
   Repeat2,
   Trash2,
+  Wallet,
 } from "lucide-react";
 import { useState, type CSSProperties } from "react";
 import {
@@ -48,6 +50,8 @@ const categoryIcons: Record<ActivityCategory, typeof BookOpen> = {
   Projetos: BriefcaseBusiness,
   Lugares: MapPin,
   "Anotações e observações": NotebookPen,
+  Financeiro: Wallet,
+  "Dev&TI": Code2,
   Outros: Compass,
 };
 
@@ -58,6 +62,8 @@ const categoryStyles: Record<ActivityCategory, string> = {
   Projetos: "category-mark--projects",
   Lugares: "category-mark--places",
   "Anotações e observações": "category-mark--notes",
+  Financeiro: "category-mark--financeiro",
+  "Dev&TI": "category-mark--dev-ti",
   Outros: "category-mark--other",
 };
 
@@ -68,6 +74,8 @@ const categoryImages: Record<ActivityCategory, string> = {
   Projetos: "/images/activity-categories/activities-category-projects.webp",
   Lugares: "/images/activity-categories/activities-category-places.webp",
   "Anotações e observações": "/images/activity-categories/activities-category-notes.webp",
+  Financeiro: "/images/activity-categories/activities-category-financeiro.webp",
+  "Dev&TI": "/images/activity-categories/activities-category-dev-ti.webp",
   Outros: "/images/activity-categories/activities-category-other.webp",
 };
 

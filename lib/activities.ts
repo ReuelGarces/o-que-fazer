@@ -9,6 +9,8 @@ export const ACTIVITY_CATEGORIES = [
   "Projetos",
   "Lugares",
   "Anotações e observações",
+  "Financeiro",
+  "Dev&TI",
   "Outros",
 ] as const;
 

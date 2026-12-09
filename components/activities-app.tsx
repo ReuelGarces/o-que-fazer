@@ -519,6 +519,12 @@ function ActivitiesAppContent({ profile }: { profile: Profile }) {
     setNotice({ message, tone });
   }
 
+  useEffect(() => {
+    if (!notice) return;
+    const timeoutId = window.setTimeout(() => setNotice(null), 4000);
+    return () => window.clearTimeout(timeoutId);
+  }, [notice]);
+
   function changeTheme(enabled: boolean) {
     writeThemePreference(THEME_PREFERENCE_KEY, enabled ? "dark" : "light");
   }
