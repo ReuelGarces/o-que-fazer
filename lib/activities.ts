@@ -20,6 +20,9 @@ export const ACTIVITY_STATUSES = [
   "Concluído",
 ] as const;
 
+export const ACTIVITY_PRIORITIES = ["A", "B", "C"] as const;
+export const DEFAULT_ACTIVITY_PRIORITY: ActivityPriority = "B";
+
 export const RECURRENCE_FREQUENCIES = [
   "none",
   "daily",
@@ -30,7 +33,14 @@ export const RECURRENCE_FREQUENCIES = [
 
 export type ActivityCategory = (typeof ACTIVITY_CATEGORIES)[number];
 export type ActivityStatus = (typeof ACTIVITY_STATUSES)[number];
+export type ActivityPriority = (typeof ACTIVITY_PRIORITIES)[number];
 export type RecurrenceFrequency = (typeof RECURRENCE_FREQUENCIES)[number];
+
+export const ACTIVITY_PRIORITY_LABELS: Record<ActivityPriority, string> = {
+  A: "Alta",
+  B: "Média",
+  C: "Baixa",
+};
 
 export type Activity = {
   id: string;
@@ -38,6 +48,7 @@ export type Activity = {
   description: string;
   category: ActivityCategory;
   status: ActivityStatus;
+  priority: ActivityPriority;
   imageUrl: string;
   linkUrl: string;
   createdAt: string;
@@ -62,6 +73,7 @@ export type ActivityInput = Pick<
   | "description"
   | "category"
   | "status"
+  | "priority"
   | "imageUrl"
   | "linkUrl"
   | "recurrence"
@@ -77,7 +89,7 @@ export type ActivityCompletion = {
 };
 
 export type ActivityBackup = {
-  version: 2;
+  version: 3;
   exportedAt: string;
   activities: Activity[];
   completions: ActivityCompletion[];
@@ -201,6 +213,12 @@ export function validateActivity(value: unknown): Activity {
   if (!ACTIVITY_STATUSES.includes(value.status as ActivityStatus)) {
     throw new ValidationError("Uma atividade contém um status inválido.");
   }
+  const priority = value.priority === undefined
+    ? DEFAULT_ACTIVITY_PRIORITY
+    : value.priority;
+  if (!ACTIVITY_PRIORITIES.includes(priority as ActivityPriority)) {
+    throw new ValidationError("Uma atividade contém uma prioridade inválida.");
+  }
   if (typeof value.description !== "string" || value.description.length > 2000) {
     throw new ValidationError("A descrição da atividade está inválida.");
   }
@@ -222,6 +240,7 @@ export function validateActivity(value: unknown): Activity {
     description: value.description,
     category: value.category as ActivityCategory,
     status: value.status as ActivityStatus,
+    priority: priority as ActivityPriority,
     imageUrl: validateOptionalUrl(value.imageUrl, "URL da imagem"),
     linkUrl: validateOptionalUrl(value.linkUrl, "link externo"),
     createdAt: value.createdAt,
@@ -263,6 +282,7 @@ export function validateActivityInput(value: unknown): ActivityInput {
     description: record.description.trim(),
     category: record.category,
     status: record.status,
+    priority: record.priority,
     imageUrl: record.imageUrl,
     linkUrl: record.linkUrl,
     recurrence: record.recurrence,
@@ -310,14 +330,21 @@ export function validateActivityCompletions(value: unknown): ActivityCompletion[
 export function validateBackup(value: unknown): ActivityBackup {
   if (
     !isRecord(value) ||
-    (value.version !== 1 && value.version !== 2) ||
+    (value.version !== 1 && value.version !== 2 && value.version !== 3) ||
     !isIsoDate(value.exportedAt)
   ) {
     throw new ValidationError("Este arquivo não é um backup compatível do O Que Quero Fazer.");
   }
 
-  const activities = validateActivityRecords(value.activities);
-  const completions = value.version === 1
+  const version = value.version;
+  const activities = validateActivityRecords(
+    version === 3 || !Array.isArray(value.activities)
+      ? value.activities
+      : value.activities.map((record) =>
+          isRecord(record) ? { ...record, priority: DEFAULT_ACTIVITY_PRIORITY } : record,
+        ),
+  );
+  const completions = version === 1
     ? []
     : validateActivityCompletions(value.completions);
   const activityIds = new Set(activities.map((activity) => activity.id));
@@ -325,7 +352,7 @@ export function validateBackup(value: unknown): ActivityBackup {
     throw new ValidationError("O histórico referencia uma atividade que não está no backup.");
   }
 
-  return { version: 2, exportedAt: value.exportedAt, activities, completions };
+  return { version: 3, exportedAt: value.exportedAt, activities, completions };
 }
 
 export function makeBackup(
@@ -339,7 +366,7 @@ export function makeBackup(
     throw new ValidationError("O histórico referencia uma atividade que não está no backup.");
   }
   return {
-    version: 2,
+    version: 3,
     exportedAt: new Date().toISOString(),
     activities: validatedActivities,
     completions: validatedCompletions,

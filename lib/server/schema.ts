@@ -58,6 +58,9 @@ export const activities = sqliteTable(
     status: text("status", {
       enum: ["Quero fazer", "Em andamento", "Concluído"],
     }).notNull(),
+    priority: text("priority", {
+      enum: ["A", "B", "C"],
+    }).notNull().default("B"),
     imageUrl: text("image_url").notNull(),
     linkUrl: text("link_url").notNull(),
     createdAt: text("created_at").notNull(),
@@ -83,6 +86,7 @@ export const activities = sqliteTable(
       "activity_status",
       sql`${t.status} in ('Quero fazer','Em andamento','Concluído')`,
     ),
+    check("activity_priority", sql`${t.priority} in ('A','B','C')`),
   ],
 );
 export const activityCompletions = sqliteTable(

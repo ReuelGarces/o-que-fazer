@@ -22,11 +22,13 @@ import {
 } from "lucide-react";
 import { useState, type CSSProperties } from "react";
 import {
+  ACTIVITY_PRIORITY_LABELS,
   ACTIVITY_STATUSES,
   formatDateOnly,
   recurrenceLabel,
   type ActivityCard,
   type ActivityCategory,
+  type ActivityPriority,
   type ActivityStatus,
 } from "@/lib/activities";
 import { cn } from "@/lib/utils";
@@ -89,6 +91,15 @@ function statusPresentation(status: ActivityStatus) {
   return { className: "status-planned", icon: Circle };
 }
 
+const priorityPresentation: Record<
+  ActivityPriority,
+  { className: string; level: number }
+> = {
+  A: { className: "priority-mark--a", level: 3 },
+  B: { className: "priority-mark--b", level: 2 },
+  C: { className: "priority-mark--c", level: 1 },
+};
+
 export function ExpandingCards({
   activities,
   ariaLabel = "Atividades cadastradas",
@@ -110,6 +121,8 @@ export function ExpandingCards({
         const Icon = categoryIcons[activity.category];
         const status = statusPresentation(activity.status);
         const StatusIcon = status.icon;
+        const priority = priorityPresentation[activity.priority];
+        const priorityLabel = `${activity.priority} · ${ACTIVITY_PRIORITY_LABELS[activity.priority]}`;
         const repetition = recurrenceLabel(activity);
         const imageUrl = activity.imageUrl || categoryImages[activity.category];
         const cardStyle = {
@@ -151,7 +164,7 @@ export function ExpandingCards({
             <button
               aria-controls={`activity-details-${cardKey}`}
               aria-expanded={isExpanded}
-              aria-label={`${isExpanded ? "Recolher" : "Expandir"} ${activity.title}${activity.completedOn ? `, concluída em ${formatDateOnly(activity.completedOn)}` : ""}, ${activity.category}, status: ${activity.status}`}
+              aria-label={`${isExpanded ? "Recolher" : "Expandir"} ${activity.title}${activity.completedOn ? `, concluída em ${formatDateOnly(activity.completedOn)}` : ""}, ${activity.category}, prioridade: ${priorityLabel}, status: ${activity.status}`}
             className={cn("expanding-card__cover", isExpanded && "is-expanded", "has-image")}
               onClick={() => onExpand(cardKey)}
               onKeyDown={(event) => {
@@ -172,6 +185,14 @@ export function ExpandingCards({
                 style={photoStyle}
               />
               <span className="expanding-card__bottomline">
+                <span className={cn("priority-mark", priority.className)}>
+                  <span aria-hidden="true" className="priority-mark__meter">
+                    {[1, 2, 3].map((step) => (
+                      <span className={step <= priority.level ? "is-on" : undefined} key={step} />
+                    ))}
+                  </span>
+                  {priorityLabel}
+                </span>
                 <span className="expanding-card__title">{activity.title}</span>
                 {isExpanded && (
                   <span className="expanding-card__description">

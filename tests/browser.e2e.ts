@@ -227,10 +227,118 @@ test(
         `dropdown-${theme}-${viewport}.png`,
       );
       await chooseDialogOption("Status da atividade", "Concluído", 3);
+      await chooseDialogOption("Prioridade da atividade", "A · Alta", 3);
       await page.getByRole("switch", { name: "Repetir atividade" }).click();
       await chooseDialogOption("Frequência da atividade", "Todos os dias", 4);
       await page.getByRole("button", { name: "Fechar formulário" }).click();
       await expect(page.getByRole("dialog")).not.toBeVisible();
+    }
+
+    function assertContrast(foreground: string, background: string) {
+      function channels(value: string) {
+        const match = value.match(/rgba?\(([^)]+)\)/);
+        assert.ok(match, `Cor não reconhecida: ${value}`);
+        return match[1].split(",").slice(0, 3).map(Number);
+      }
+      function luminance(value: string) {
+        return channels(value)
+          .map((channel) => channel / 255)
+          .map((channel) =>
+            channel <= 0.03928
+              ? channel / 12.92
+              : ((channel + 0.055) / 1.055) ** 2.4,
+          )
+          .reduce(
+            (sum, channel, index) =>
+              sum + channel * [0.2126, 0.7152, 0.0722][index],
+            0,
+          );
+      }
+      const light = Math.max(luminance(foreground), luminance(background));
+      const dark = Math.min(luminance(foreground), luminance(background));
+      return (light + 0.05) / (dark + 0.05);
+    }
+
+    async function verifyLoginAccessibility() {
+      await expect(page.locator(".sign-in-account-help")).toHaveText(
+        "Não tem as credenciais? Peça o usuário e a senha ao administrador da conta. Não há cadastro público nem recuperação por e-mail.",
+      );
+      const colors = await page.locator(".sign-in-submit").evaluate((element) => {
+        const style = getComputedStyle(element);
+        return { background: style.backgroundColor, foreground: style.color };
+      });
+      assert.equal(colors.background, "rgb(123, 107, 180)");
+      assert.ok(
+        assertContrast(colors.foreground, colors.background) >= 4.5,
+        `Contraste do botão Entrar abaixo de 4,5:1: ${JSON.stringify(colors)}`,
+      );
+    }
+
+    async function verifyMobileHeader(width = 375, height = 812) {
+      await page.setViewportSize({ width, height });
+      await page.reload();
+      await expect(
+        page.getByRole("heading", { name: "O que fazer?", exact: true }),
+      ).toBeVisible();
+      await page.evaluate(
+        () =>
+          new Promise<void>((resolve) =>
+            requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+          ),
+      );
+      const layout = await page.evaluate(() => {
+        const brand = document.querySelector<HTMLElement>(".hero-topbar .brand");
+        const brandText = brand?.lastElementChild as HTMLElement | null;
+        const actions = document.querySelector<HTMLElement>(".hero-topbar .topbar-actions");
+        if (!brand || !brandText || !actions) return null;
+        const brandRect = brand.getBoundingClientRect();
+        const brandTextRect = brandText.getBoundingClientRect();
+        const actionsRect = actions.getBoundingClientRect();
+        return {
+          brandWhiteSpace: getComputedStyle(brand).whiteSpace,
+          brandRight: brandRect.right,
+          brandBottom: brandRect.bottom,
+          brandTextHeight: brandTextRect.height,
+          brandTextFontSize: Number.parseFloat(getComputedStyle(brandText).fontSize),
+          actionsTop: actionsRect.top,
+          innerWidth,
+          scrollWidth: document.documentElement.scrollWidth,
+          targets: Array.from(actions.querySelectorAll<HTMLElement>("button, a")).map(
+            (element) => element.getBoundingClientRect().height,
+          ),
+          labels: Array.from(
+            actions.querySelectorAll<HTMLElement>(
+              ".profile-menu__name, .books-link__name",
+            ),
+          ).map((element) => ({
+            text: element.textContent?.trim() ?? "",
+            fits: element.scrollWidth <= element.clientWidth + 1,
+          })),
+        };
+      });
+      assert.ok(layout, "Cabeçalho mobile não encontrado");
+      assert.equal(layout.brandWhiteSpace, "nowrap");
+      assert.ok(layout.brandRight <= layout.innerWidth + 1, "Nome do aplicativo vazou da tela");
+      assert.ok(
+        layout.brandTextHeight <= layout.brandTextFontSize * 1.6,
+        "Nome do aplicativo quebrou em mais de uma linha",
+      );
+      assert.ok(
+        layout.actionsTop >= layout.brandBottom - 1,
+        "Controles do cabeçalho não ocuparam uma segunda linha",
+      );
+      assert.ok(
+        layout.targets.length >= 3 && layout.targets.every((target) => target >= 40),
+        `Áreas de toque insuficientes: ${JSON.stringify(layout.targets)}`,
+      );
+      assert.ok(
+        layout.scrollWidth <= layout.innerWidth,
+        `Overflow horizontal em ${width}px: ${layout.scrollWidth} > ${layout.innerWidth}`,
+      );
+      assert.ok(
+        layout.labels.every((label) => label.fits),
+        `Rótulo truncado no cabeçalho: ${JSON.stringify(layout.labels)}`,
+      );
     }
 
     try {
@@ -242,6 +350,7 @@ test(
       }
       await page.goto(base);
       await expect(page).toHaveURL(base + "/login");
+      await verifyLoginAccessibility();
       await capture("login-desktop.png");
       await page.getByLabel("Usuário", { exact: true }).fill("shared");
       await page.getByLabel("Senha", { exact: true }).fill("errada");
@@ -261,11 +370,13 @@ test(
       await expect(
         page.getByRole("heading", { name: "O que fazer?", exact: true }),
       ).toBeVisible();
+      await verifyMobileHeader();
+      await page.setViewportSize({ width: 1440, height: 1000 });
 
       await verifyDialogDropdownsInViewport(1440, 1000, false);
       await verifyDialogDropdownsInViewport(1440, 1000, true);
-      await verifyDialogDropdownsInViewport(390, 844, false);
-      await verifyDialogDropdownsInViewport(390, 844, true);
+      await verifyDialogDropdownsInViewport(375, 812, false);
+      await verifyDialogDropdownsInViewport(375, 812, true);
       await page.setViewportSize({ width: 1440, height: 1000 });
       await setTheme(false);
 
@@ -320,6 +431,12 @@ test(
       await expect(page.locator(".expanding-card__title")).toHaveText(
         "Aprender SQLite",
       );
+      await expect(page.locator(".priority-mark")).toHaveText("B · Média");
+      await expect(
+        page.getByRole("button", {
+          name: /Expandir Aprender SQLite.*prioridade: B · Média/,
+        }),
+      ).toBeVisible();
       await page.locator(".expanding-card__title").click();
       await chooseExternalOption("Alterar status de Aprender SQLite", "Quero fazer");
       await expect(page.getByRole("status")).toContainText("Status atualizado");
@@ -354,6 +471,21 @@ test(
       await expect(statusFilterMenu).toBeVisible();
       await page.getByRole("heading", { name: "O que fazer?", exact: true }).click();
       await expect(statusFilterMenu).toBeHidden();
+      await chooseExternalOption("Filtrar por prioridade", "A · Alta");
+      await expect(
+        page.getByRole("heading", { name: "Nenhuma ideia encontrada" }),
+      ).toBeVisible();
+      await page.getByRole("button", { name: "Limpar filtros" }).click();
+      await chooseExternalOption("Filtrar por prioridade", "B · Média");
+      await chooseExternalOption("Filtrar por categoria", "Dev&TI");
+      await expect(page.locator(".expanding-card__title")).toHaveText(
+        "Aprender SQLite",
+      );
+      await chooseExternalOption("Filtrar por status", "Concluído");
+      await expect(
+        page.getByRole("heading", { name: "Nenhuma ideia encontrada" }),
+      ).toBeVisible();
+      await page.getByRole("button", { name: "Limpar filtros" }).click();
       await page
         .getByRole("button", { name: "Editar Aprender SQLite", exact: true })
         .click();
@@ -362,6 +494,7 @@ test(
         .fill("Aprender Drizzle");
       await chooseDialogOption("Categoria da atividade", "Projetos", 9);
       await chooseDialogOption("Status da atividade", "Em andamento", 3, "keyboard");
+      await chooseDialogOption("Prioridade da atividade", "A · Alta", 3, "keyboard");
       await chooseDialogOption("Frequência da atividade", "Toda semana", 4);
       // A rejected save keeps both the dialog and the draft.
       await page.route("**/api/activities/*", (route) =>
@@ -382,6 +515,13 @@ test(
       await page.unroute("**/api/activities/*");
       await page.getByRole("button", { name: "Salvar alterações" }).click();
       await expect(page.getByRole("dialog")).not.toBeVisible();
+      await expect(page.locator(".priority-mark")).toHaveText("A · Alta");
+      await page.getByLabel("Buscar por título").fill("Drizzle");
+      await chooseExternalOption("Filtrar por prioridade", "B · Média");
+      await expect(
+        page.getByRole("heading", { name: "Nenhuma ideia encontrada" }),
+      ).toBeVisible();
+      await page.getByRole("button", { name: "Limpar filtros" }).click();
       await page.getByLabel("Buscar por título").fill("inexistente");
       await expect(
         page.getByRole("heading", { name: "Nenhuma ideia encontrada" }),
@@ -440,12 +580,27 @@ test(
         .toBe(true);
       await expect(completedGroup.locator(".expanding-card__title")).toHaveText("Caminhar");
       await expect(completedGroup.locator(".expanding-card__recurrence")).toHaveText("Diário");
+      await expect(completedGroup.locator(".priority-mark")).toHaveText("B · Média");
+      await chooseExternalOption("Filtrar por prioridade", "A · Alta");
+      await expect(
+        page.getByRole("heading", { name: "Nenhuma ideia encontrada" }),
+      ).toBeVisible();
+      await page.getByRole("button", { name: "Limpar filtros" }).click();
+      await expect(completedGroup.locator(".expanding-card__title")).toHaveText("Caminhar");
       await completedGroup.locator(".expanding-card__title").click();
       await page.getByRole("button", { name: "Editar Caminhar", exact: true }).click();
       await chooseDialogOption("Frequência da atividade", "Toda semana", 4);
+      await chooseDialogOption("Prioridade da atividade", "C · Baixa", 3);
       await page.getByRole("button", { name: "Salvar alterações" }).click();
       await expect(page.getByRole("dialog")).not.toBeVisible();
       await expect(completedGroup.locator(".expanding-card__recurrence")).toHaveText("Semanal");
+      await expect(completedGroup.locator(".priority-mark")).toHaveText("C · Baixa");
+      await chooseExternalOption("Filtrar por prioridade", "A · Alta");
+      await expect(
+        page.getByRole("heading", { name: "Nenhuma ideia encontrada" }),
+      ).toBeVisible();
+      await page.getByRole("button", { name: "Limpar filtros" }).click();
+      await expect(completedGroup.locator(".priority-mark")).toHaveText("C · Baixa");
       await page.getByRole("button", { name: "Excluir Caminhar", exact: true }).click();
       await page.getByRole("button", { name: "Excluir atividade", exact: true }).click();
       await page.locator(".profile-menu__trigger").click();

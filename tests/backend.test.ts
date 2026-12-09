@@ -1,8 +1,11 @@
 import { test, after } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, rmSync } from "node:fs";
+import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import Database from "better-sqlite3";
+import { drizzle } from "drizzle-orm/better-sqlite3";
+import { migrate } from "drizzle-orm/better-sqlite3/migrator";
 import { database, openDatabase } from "../lib/server/database";
 import { accounts, activities as activityRows, profiles } from "../lib/server/schema";
 import {
@@ -26,7 +29,6 @@ import {
   ACTIVITY_STORAGE_KEY,
   nextOccurrenceDate,
 } from "../lib/activities";
-
 const directory = mkdtempSync(join(tmpdir(), "oquefazer-tests-"));
 process.env.SESSION_SECRET = crypto.randomUUID();
 process.env.SQLITE_PATH = join(directory, "database.sqlite");
@@ -55,9 +57,15 @@ test("validadores rejeitam categorias, status, URLs, datas, duplicatas e conteú
     assert.equal(validateActivityInput({ ...input, category }).category, category);
   }
   assert.equal(validateActivityInput(input).recurrence, "none");
+  assert.equal(validateActivityInput(input).priority, "B");
+  for (const priority of ["A", "B", "C"] as const) {
+    assert.equal(validateActivityInput({ ...input, priority }).priority, priority);
+  }
   for (const change of [
     { category: "inválida" },
     { status: "inválido" },
+    { priority: "D" },
+    { priority: null },
     { title: " " },
     { description: 1 },
     { title: "x".repeat(121) },
@@ -100,6 +108,7 @@ test("CRUD mantém isolamento, valida autorização e detecta gravações concor
   let state = mutate(accountId, first, 0, "create", input);
   const id = state.activities[0].id;
   assert.equal(state.revision, 1);
+  assert.equal(state.activities[0].priority, "B");
   assert.equal(snapshot(accountId, second).activities.length, 0);
   assert.equal(snapshot(accountId, second).completions.length, 0);
   assert.throws(() => ownedProfile("outra-conta", first));
@@ -110,29 +119,36 @@ test("CRUD mantém isolamento, valida autorização e detecta gravações concor
     first,
     1,
     "update",
-    { title: "Atualizada", status: "Concluído", category: "Filmes e séries" },
+    { title: "Atualizada", status: "Concluído", category: "Filmes e séries", priority: "A" },
     id,
   );
   assert.equal(state.activities[0].title, "Atualizada");
   assert.equal(state.activities[0].status, "Concluído");
+  assert.equal(state.activities[0].priority, "A");
   assert.equal(state.completions.filter((completion) => completion.activityId === id).length, 1);
   assert.throws(() =>
     mutate(accountId, first, 2, "update", { category: "inválida" }, id),
   );
+  assert.throws(() =>
+    mutate(accountId, first, 2, "update", { priority: "D" }, id),
+  );
   assert.equal(snapshot(accountId, first).revision, 2);
+  assert.equal(snapshot(accountId, first).activities[0].priority, "A");
   state = mutate(accountId, first, 2, "delete", null, id);
   assert.equal(state.activities.length, 0);
   assert.equal(state.completions.filter((completion) => completion.activityId === id).length, 0);
 });
-test("backup v2 mantém histórico, substitui apenas o perfil e importa v1", () => {
-  let one = mutate(accountId, first, 3, "create", input);
+test("backup v3 mantém prioridade e histórico, substitui apenas o perfil e importa v1/v2", () => {
+  let one = mutate(accountId, first, 3, "create", { ...input, priority: "A" });
   one = mutate(accountId, first, one.revision, "update", { status: "Concluído" }, one.activities[0].id, "2024-02-29");
+  assert.equal(one.activities[0].priority, "A");
   const two = mutate(accountId, second, 0, "create", {
     ...input,
     title: "Outra lista",
   });
   const backup = validateBackup(JSON.parse(JSON.stringify(makeBackup(one.activities, one.completions))));
-  assert.equal(backup.version, 2);
+  assert.equal(backup.version, 3);
+  assert.equal(backup.activities[0].priority, "A");
   const imported = mutate(accountId, second, two.revision, "replace", backup);
   assert.deepEqual(imported.activities, one.activities); // Same IDs can safely exist in independent profiles.
   assert.deepEqual(imported.completions, one.completions);
@@ -166,7 +182,21 @@ test("backup v2 mantém histórico, substitui apenas o perfil e importa v1", () 
     }),
   });
   assert.equal(legacy.activities[0].recurrence, "none");
+  assert.equal(legacy.activities[0].priority, "B");
   assert.deepEqual(legacy.completions, []);
+  const legacyV2 = validateBackup({
+    version: 2,
+    exportedAt: new Date().toISOString(),
+    activities: one.activities.map((activity) => {
+      const record: Record<string, unknown> = { ...activity };
+      delete record.priority;
+      return record;
+    }),
+    completions: one.completions,
+  });
+  assert.equal(legacyV2.version, 3);
+  assert.equal(legacyV2.activities[0].priority, "B");
+  assert.deepEqual(legacyV2.completions, one.completions);
   assert.throws(() =>
     validateActivityRecords([...one.activities, ...one.activities]),
   );
@@ -309,6 +339,74 @@ test("edição de perfis valida propriedade, nome e avatar", () => {
     editProfile("foreign", first, { name: "Um", avatar: "star" }),
   );
 });
+test("migração incremental 0004 preserva atividades antigas com prioridade B", () => {
+  const legacyDirectory = join(directory, "legacy-migrations");
+  mkdirSync(join(legacyDirectory, "meta"), { recursive: true });
+  for (const name of [
+    "0000_initial.sql",
+    "0001_add-notes-category.sql",
+    "0002_add-recurrence-history.sql",
+    "0003_black_rocket_racer.sql",
+  ]) {
+    copyFileSync(join(process.cwd(), "drizzle", name), join(legacyDirectory, name));
+  }
+  writeFileSync(
+    join(legacyDirectory, "meta", "_journal.json"),
+    JSON.stringify({
+      version: "7",
+      dialect: "sqlite",
+      entries: [
+        { idx: 0, version: "6", when: 1794587426348, tag: "0000_initial", breakpoints: true },
+        { idx: 1, version: "6", when: 1795099508403, tag: "0001_add-notes-category", breakpoints: true },
+        { idx: 2, version: "6", when: 1795441889242, tag: "0002_add-recurrence-history", breakpoints: true },
+        { idx: 3, version: "6", when: 1796818163523, tag: "0003_black_rocket_racer", breakpoints: true },
+      ],
+    }),
+  );
+
+  const filename = join(directory, "legacy-upgrade.sqlite");
+  const legacy = new Database(filename);
+  try {
+    legacy.pragma("foreign_keys = ON");
+    migrate(drizzle(legacy), { migrationsFolder: legacyDirectory });
+    legacy.exec(`
+      INSERT INTO accounts (id, username, password_hash, created_at)
+        VALUES ('legacy-account', 'legacy', 'unused', '2024-01-01T00:00:00.000Z');
+      INSERT INTO profiles (id, account_id, name, avatar, display_order, revision)
+        VALUES ('legacy-profile', 'legacy-account', 'Legado', 'compass', 0, 0);
+      INSERT INTO activities (
+        id, profile_id, title, description, category, status, image_url, link_url,
+        created_at, updated_at, recurrence, recurrence_interval, next_occurrence_on, recurrence_anchor_day
+      ) VALUES (
+        'legacy-activity', 'legacy-profile', 'Registro antigo', '', 'Outros', 'Quero fazer', '', '',
+        '2024-01-01T00:00:00.000Z', '2024-01-01T00:00:00.000Z', 'none', NULL, NULL, NULL
+      );
+    `);
+  } finally {
+    legacy.close();
+  }
+
+  const upgraded = openDatabase(filename);
+  try {
+    const row = upgraded.sqlite
+      .prepare("select title, priority from activities where id = ?")
+      .get("legacy-activity") as { title: string; priority: string };
+    assert.deepEqual(row, { title: "Registro antigo", priority: "B" });
+    assert.deepEqual(upgraded.sqlite.pragma("integrity_check"), [
+      { integrity_check: "ok" },
+    ]);
+    assert.equal(
+      (
+        upgraded.sqlite
+          .prepare("select count(*) as n from __drizzle_migrations")
+          .get() as { n: number }
+      ).n,
+      5,
+    );
+  } finally {
+    upgraded.sqlite.close();
+  }
+});
 test("migrações são idempotentes e mantêm integridade, índices e registros", () => {
   const original = snapshot(accountId, first);
   const migrationsBefore = (
@@ -365,6 +463,32 @@ test("migrações são idempotentes e mantêm integridade, índices e registros"
           .get(first, "notes-category") as { category: string }
       ).category,
       "Anotações e observações",
+    );
+    assert.equal(
+      (
+        reopened.sqlite
+          .prepare("select priority from activities where profile_id = ? and id = ?")
+          .get(first, "notes-category") as { priority: string }
+      ).priority,
+      "B",
+    );
+    assert.throws(() =>
+      reopened.db
+        .insert(activityRows)
+        .values({
+          id: "invalid-priority",
+          profileId: first,
+          title: "Prioridade inválida",
+          description: "",
+          category: "Outros",
+          status: "Quero fazer",
+          priority: "D" as "A",
+          imageUrl: "",
+          linkUrl: "",
+          createdAt: timestamp,
+          updatedAt: timestamp,
+        })
+        .run(),
     );
     assert.equal(
       (
