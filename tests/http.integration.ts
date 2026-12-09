@@ -217,11 +217,21 @@ test(
             ).status,
             400,
           );
+          assert.equal(
+            (
+              await request("/api/activities", "POST", {
+                ...input,
+                priority: "D",
+              })
+            ).status,
+            400,
+          );
           let response = await request("/api/activities", "POST", input);
           assert.equal(response.status, 200);
           let state = await response.json();
           revision = state.revision;
           activity = state.activities[0];
+          assert.equal(activity.priority, "B");
           assert.equal(
             (
               await request(
@@ -236,15 +246,26 @@ test(
           const today = currentLocalDate();
           response = await request(`/api/activities/${activity.id}`, "PATCH", {
             status: "Concluído",
+            priority: "A",
           }, { "x-local-date": today });
           state = await response.json();
           revision = state.revision;
           assert.equal(state.activities[0].status, "Concluído");
+          assert.equal(state.activities[0].priority, "A");
           assert.equal(state.activities[0].nextOccurrenceOn, nextOccurrenceDate(today, "daily", null));
           assert.equal(state.completions.length, 1);
           assert.equal(state.completions[0].completedOn, today);
+          assert.equal(
+            (
+              await request(`/api/activities/${activity.id}`, "PATCH", {
+                priority: "D",
+              })
+            ).status,
+            400,
+          );
           backup = await (await request("/api/backup")).json();
-          assert.equal(backup.version, 2);
+          assert.equal(backup.version, 3);
+          assert.equal(backup.activities[0].priority, "A");
           assert.equal(backup.completions.length, 1);
           assert.equal(
             (
@@ -285,17 +306,22 @@ test(
             (await (await request("/api/activities")).json()).activities,
             backup.activities,
           );
-          const legacy = {
+          const legacy: Record<string, unknown> = {
             ...activity,
             id: "legacy",
             createdAt: "2023-01-01T00:00:00.000Z",
           };
+          delete legacy.priority;
           response = await request("/api/import-local", "POST", {
             activities: [legacy],
           });
           state = await response.json();
           revision = state.revision;
           assert.equal(state.imported, 1);
+          assert.equal(
+            state.activities.find((entry: Activity) => entry.id === "legacy").priority,
+            "B",
+          );
           response = await request("/api/import-local", "POST", {
             activities: [legacy],
           });
@@ -311,6 +337,36 @@ test(
             (await (await request("/api/activities")).json()).activities,
             backup.activities,
           );
+        },
+      );
+      await t.test(
+        "backup v2 legado importa com prioridade B e o v3 restaura a prioridade",
+        async () => {
+          await select(choices[1].id);
+          const legacyBackup = {
+            ...backup,
+            version: 2,
+            activities: backup.activities.map((record) => {
+              const copy: Record<string, unknown> = { ...record };
+              delete copy.priority;
+              return copy;
+            }),
+          };
+          let response = await request("/api/backup", "PUT", legacyBackup, {
+            "x-local-date": currentLocalDate(),
+          });
+          assert.equal(response.status, 200);
+          let state = await response.json();
+          revision = state.revision;
+          assert.equal(state.activities.length, 1);
+          assert.equal(state.activities[0].priority, "B");
+          response = await request("/api/backup", "PUT", backup, {
+            "x-local-date": currentLocalDate(),
+          });
+          assert.equal(response.status, 200);
+          state = await response.json();
+          revision = state.revision;
+          assert.equal(state.activities[0].priority, "A");
         },
       );
       await t.test(

@@ -12,6 +12,7 @@ import {
   Clock3,
   Compass,
   Filter,
+  Flag,
   Info,
   Search,
   SlidersHorizontal,
@@ -29,12 +30,15 @@ import {
 } from "react";
 import {
   ACTIVITY_CATEGORIES,
+  ACTIVITY_PRIORITIES,
+  ACTIVITY_PRIORITY_LABELS,
   ACTIVITY_STATUSES,
   type Activity,
   type ActivityCard,
   type ActivityCategory,
   type ActivityCompletion,
   type ActivityInput,
+  type ActivityPriority,
   type ActivityStatus,
   type RecurrenceFrequency,
   currentLocalDate,
@@ -68,10 +72,23 @@ import {
 
 type CategoryFilter = ActivityCategory | "Todas";
 type StatusFilter = ActivityStatus | "Todos";
+type PriorityFilter = ActivityPriority | "Todas";
 const STATUS_FILTER_OPTIONS: readonly { value: StatusFilter; label: string }[] = [
   { value: "Todos", label: "Todos os status" },
   ...ACTIVITY_STATUSES.map((status) => ({ value: status, label: status })),
 ];
+const PRIORITY_FILTER_OPTIONS: readonly { value: PriorityFilter; label: string }[] = [
+  { value: "Todas", label: "Todas as prioridades" },
+  ...ACTIVITY_PRIORITIES.map((priority) => ({
+    value: priority,
+    label: `${priority} · ${ACTIVITY_PRIORITY_LABELS[priority]}`,
+  })),
+];
+const ACTIVITY_PRIORITY_OPTIONS: readonly { value: ActivityPriority; label: string }[] =
+  ACTIVITY_PRIORITIES.map((priority) => ({
+    value: priority,
+    label: `${priority} · ${ACTIVITY_PRIORITY_LABELS[priority]}`,
+  }));
 type ActivitySnapshot = {
   revision: number;
   activities: Activity[];
@@ -213,6 +230,7 @@ function ActivityDialog({
   const [description, setDescription] = useState(activity?.description ?? "");
   const [category, setCategory] = useState<ActivityCategory>(activity?.category ?? "Outros");
   const [status, setStatus] = useState<ActivityStatus>(activity?.status ?? "Quero fazer");
+  const [priority, setPriority] = useState<ActivityPriority>(activity?.priority ?? "B");
   const [isRepeating, setIsRepeating] = useState(activity ? activity.recurrence !== "none" : false);
   const [repeatInterval, setRepeatInterval] = useState<Exclude<RecurrenceFrequency, "none">>(
     activity?.recurrence === "none" ? "weekly" : activity?.recurrence ?? "weekly",
@@ -245,6 +263,7 @@ function ActivityDialog({
         description,
         category,
         status,
+        priority,
         imageUrl,
         linkUrl,
         recurrence: isRepeating ? repeatInterval : "none",
@@ -327,6 +346,20 @@ function ActivityDialog({
               options={ACTIVITY_STATUSES}
               value={status}
             />
+          </label>
+
+          <label className="form-field" htmlFor="activity-priority">
+            <span>Prioridade</span>
+            <AnimatedDropdown<ActivityPriority>
+              ariaLabel="Prioridade da atividade"
+              className="form-field__select"
+              getPortalContainer={getDropdownPortalContainer}
+              id="activity-priority"
+              onChange={setPriority}
+              options={ACTIVITY_PRIORITY_OPTIONS}
+              value={priority}
+            />
+            <span className="field-hint">A = alta, B = média, C = baixa.</span>
           </label>
 
           <Scheduler
@@ -469,6 +502,7 @@ function ActivitiesAppContent({ profile }: { profile: Profile }) {
   const [search, setSearch] = useState("");
   const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>("Todas");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("Todos");
+  const [priorityFilter, setPriorityFilter] = useState<PriorityFilter>("Todas");
   const groupPreferenceKey = statusGroupPreferenceKey(profile.id);
   const subscribeToGroupPreferences = useCallback(
     (onChange: () => void) => subscribeStatusGroupPreferences(groupPreferenceKey, onChange),
@@ -540,10 +574,11 @@ function ActivitiesAppContent({ profile }: { profile: Profile }) {
 
   const { filteredActivities, completedCards } = useMemo(() => {
     const term = search.trim().toLocaleLowerCase("pt-BR");
-    const matchesTextAndCategory = (activity: Activity) => {
+    const matchesFilters = (activity: Activity) => {
       const matchesSearch = !term || activity.title.toLocaleLowerCase("pt-BR").includes(term);
       const matchesCategory = categoryFilter === "Todas" || activity.category === categoryFilter;
-      return matchesSearch && matchesCategory;
+      const matchesPriority = priorityFilter === "Todas" || activity.priority === priorityFilter;
+      return matchesSearch && matchesCategory && matchesPriority;
     };
     const completionIds = new Set(completions.map((completion) => completion.activityId));
     const activityById = new Map(activities.map((activity) => [activity.id, activity]));
@@ -564,18 +599,18 @@ function ActivitiesAppContent({ profile }: { profile: Profile }) {
       ...activities
         .filter((activity) => activity.status === "Concluído" && !completionIds.has(activity.id))
         .map((activity) => ({ ...activity, canReopen: true })),
-    ].filter((activity) => matchesTextAndCategory(activity));
+    ].filter((activity) => matchesFilters(activity));
 
     const active = activities.filter((activity) =>
       activity.status !== "Concluído" &&
       (statusFilter === "Todos" || activity.status === statusFilter) &&
-      matchesTextAndCategory(activity),
+      matchesFilters(activity),
     );
     const filteredCompleted = statusFilter === "Todos" || statusFilter === "Concluído"
       ? completed
       : [];
     return { filteredActivities: active, completedCards: filteredCompleted };
-  }, [activities, categoryFilter, completions, search, statusFilter]);
+  }, [activities, categoryFilter, completions, priorityFilter, search, statusFilter]);
 
   const visibleStatusGroups = useMemo(() => STATUS_GROUPS.map((group) => ({
     ...group,
@@ -600,6 +635,13 @@ function ActivitiesAppContent({ profile }: { profile: Profile }) {
 
   function toggleStatusFilter(value: ActivityStatus) {
     chooseStatusFilter(statusFilter === value ? "Todos" : value);
+  }
+
+  function clearFilters() {
+    setSearch("");
+    setCategoryFilter("Todas");
+    setStatusFilter("Todos");
+    setPriorityFilter("Todas");
   }
 
   async function refreshList() {
@@ -667,7 +709,7 @@ function ActivitiesAppContent({ profile }: { profile: Profile }) {
     }
   }
 
-  const activeFilters = categoryFilter !== "Todas" || statusFilter !== "Todos" || search.trim() !== "";
+  const activeFilters = categoryFilter !== "Todas" || statusFilter !== "Todos" || priorityFilter !== "Todas" || search.trim() !== "";
   const hasActivities = loaded && !storageError && activities.length > 0;
   const filteredCount = filteredActivities.length + completedCards.length;
   const showStatusGroups = filteredCount > 0 || statusFilter === "Concluído";
@@ -866,6 +908,17 @@ function ActivitiesAppContent({ profile }: { profile: Profile }) {
                     value={statusFilter}
                   />
                 </div>
+
+                <div className="priority-filter-wrap">
+                  <AnimatedDropdown<PriorityFilter>
+                    ariaLabel="Filtrar por prioridade"
+                    className="priority-filter"
+                    leadingIcon={Flag}
+                    onChange={setPriorityFilter}
+                    options={PRIORITY_FILTER_OPTIONS}
+                    value={priorityFilter}
+                  />
+                </div>
               </div>
             </>
           )}
@@ -935,6 +988,11 @@ function ActivitiesAppContent({ profile }: { profile: Profile }) {
                                 <h3>Nenhuma ideia encontrada</h3>
                                 <p>Tente mudar os filtros ou a busca.</p>
                               </div>
+                              {activeFilters && (
+                                <Button onClick={clearFilters} size="small" variant="ghost">
+                                  Limpar filtros <ArrowRight aria-hidden="true" size={14} />
+                                </Button>
+                              )}
                             </div>
                           )}
                         </div>
@@ -971,7 +1029,7 @@ function ActivitiesAppContent({ profile }: { profile: Profile }) {
                   <p>Tente mudar os filtros ou a busca.</p>
                 </div>
                 <Button
-                  onClick={() => { setSearch(""); setCategoryFilter("Todas"); setStatusFilter("Todos"); }}
+                  onClick={clearFilters}
                   size="small"
                   variant="ghost"
                 >

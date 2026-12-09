@@ -47,6 +47,7 @@ export function SignIn6({ busy, error, onSubmit }: SignIn6Props) {
               {busy ? "Entrando…" : "Entrar"}<ArrowUpRight size={17} aria-hidden="true" />
             </Button>
           </form>
+          <p className="sign-in-account-help">Não tem as credenciais? Peça o usuário e a senha ao administrador da conta. Não há cadastro público nem recuperação por e-mail.</p>
           <p className="sign-in-footnote">Uma conta, dois perfis. Cada ideia no seu lugar.</p>
         </div>
       </section>
