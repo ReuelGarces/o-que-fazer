@@ -222,7 +222,7 @@ test(
       await chooseDialogOption(
         "Categoria da atividade",
         "Lugares",
-        7,
+        9,
         "mouse",
         `dropdown-${theme}-${viewport}.png`,
       );
@@ -271,7 +271,7 @@ test(
 
       await page.getByRole("button", { name: "Guardar uma ideia" }).click();
       await page.locator("#activity-title").fill("Aprender SQLite");
-      await chooseDialogOption("Categoria da atividade", "Cursos", 7, "keyboard");
+      await chooseDialogOption("Categoria da atividade", "Dev&TI", 9, "keyboard");
       const categoryMenu = page
         .getByRole("dialog")
         .getByRole("listbox", { name: "Categoria da atividade", exact: true });
@@ -281,6 +281,12 @@ test(
         .getByRole("combobox", { name: "Categoria da atividade", exact: true });
       await categoryTrigger.press("ArrowDown");
       await expect(categoryMenu).toBeVisible();
+      await expect(
+        categoryMenu.getByRole("option", { name: "Financeiro", exact: true }),
+      ).toBeVisible();
+      await expect(
+        categoryMenu.getByRole("option", { name: "Dev&TI", exact: true }),
+      ).toBeVisible();
       await expect.poll(() => page.evaluate(() =>
         document.activeElement?.getAttribute("role"),
       )).toBe("option");
@@ -317,6 +323,25 @@ test(
       await page.locator(".expanding-card__title").click();
       await chooseExternalOption("Alterar status de Aprender SQLite", "Quero fazer");
       await expect(page.getByRole("status")).toContainText("Status atualizado");
+      await expect(page.locator(".toast-note")).toBeHidden({ timeout: 6000 });
+      const categoryFilter = page.getByRole("combobox", {
+        name: "Filtrar por categoria",
+        exact: true,
+      });
+      await categoryFilter.press("ArrowDown");
+      const categoryFilterMenu = page.getByRole("listbox", {
+        name: "Filtrar por categoria",
+        exact: true,
+      });
+      await expect(categoryFilterMenu).toBeVisible();
+      await expect(
+        categoryFilterMenu.getByRole("option", { name: "Financeiro", exact: true }),
+      ).toBeVisible();
+      await expect(
+        categoryFilterMenu.getByRole("option", { name: "Dev&TI", exact: true }),
+      ).toBeVisible();
+      await page.keyboard.press("Escape");
+      await expect(categoryFilterMenu).toBeHidden();
       const statusFilter = page.getByRole("combobox", {
         name: "Filtrar por status",
         exact: true,
@@ -335,7 +360,7 @@ test(
       await page
         .locator("#activity-title")
         .fill("Aprender Drizzle");
-      await chooseDialogOption("Categoria da atividade", "Projetos", 7);
+      await chooseDialogOption("Categoria da atividade", "Projetos", 9);
       await chooseDialogOption("Status da atividade", "Em andamento", 3, "keyboard");
       await chooseDialogOption("Frequência da atividade", "Toda semana", 4);
       // A rejected save keeps both the dialog and the draft.

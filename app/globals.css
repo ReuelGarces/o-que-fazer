@@ -1540,6 +1540,18 @@ summary:focus-visible {
   color: #685477;
 }
 
+.category-mark--financeiro {
+  border-color: rgba(224, 240, 228, 0.82);
+  background: #e5f1e9;
+  color: #396b4f;
+}
+
+.category-mark--dev-ti {
+  border-color: rgba(221, 226, 249, 0.86);
+  background: #e8e9fa;
+  color: #4e4a82;
+}
+
 .category-mark--other {
   border-color: rgba(236, 234, 245, 0.82);
   background: #f1eff9;

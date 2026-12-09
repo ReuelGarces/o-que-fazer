@@ -50,6 +50,8 @@ export const activities = sqliteTable(
         "Projetos",
         "Lugares",
         "Anotações e observações",
+        "Financeiro",
+        "Dev&TI",
         "Outros",
       ],
     }).notNull(),
@@ -75,7 +77,7 @@ export const activities = sqliteTable(
     check("activity_description", sql`length(${t.description}) <= 2000`),
     check(
       "activity_category",
-      sql`${t.category} in ('Livros','Filmes e séries','Cursos','Projetos','Lugares','Anotações e observações','Outros')`,
+      sql`${t.category} in ('Livros','Filmes e séries','Cursos','Projetos','Lugares','Anotações e observações','Financeiro','Dev&TI','Outros')`,
     ),
     check(
       "activity_status",

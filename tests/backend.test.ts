@@ -51,6 +51,9 @@ test("validadores rejeitam categorias, status, URLs, datas, duplicatas e conteú
     validateActivityInput({ ...input, category: "Anotações e observações" }).category,
     "Anotações e observações",
   );
+  for (const category of ["Financeiro", "Dev&TI"] as const) {
+    assert.equal(validateActivityInput({ ...input, category }).category, category);
+  }
   assert.equal(validateActivityInput(input).recurrence, "none");
   for (const change of [
     { category: "inválida" },
