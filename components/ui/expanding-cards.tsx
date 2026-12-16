@@ -3,22 +3,9 @@
 import {
   ArrowDownRight,
   ArrowUpRight,
-  BookOpen,
-  BriefcaseBusiness,
-  Check,
-  Circle,
-  Clock3,
-  Code2,
-  Compass,
-  Film,
-  GraduationCap,
-  MapPin,
-
-  NotebookPen,
   Pencil,
   Repeat2,
   Trash2,
-  Wallet,
 } from "lucide-react";
 import { useState, type CSSProperties } from "react";
 import {
@@ -34,6 +21,7 @@ import {
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { AnimatedDropdown } from "@/components/ui/animated-dropdown";
+import { ActivityStatusIcon } from "@/components/ui/activity-icons";
 
 type ExpandingCardsProps = {
   activities: ActivityCard[];
@@ -43,18 +31,6 @@ type ExpandingCardsProps = {
   onEdit: (activity: ActivityCard) => void;
   onDelete: (activity: ActivityCard, trigger: HTMLButtonElement) => void;
   onStatusChange: (activity: ActivityCard, status: ActivityStatus) => void;
-};
-
-const categoryIcons: Record<ActivityCategory, typeof BookOpen> = {
-  Livros: BookOpen,
-  "Filmes e séries": Film,
-  Cursos: GraduationCap,
-  Projetos: BriefcaseBusiness,
-  Lugares: MapPin,
-  "Anotações e observações": NotebookPen,
-  Financeiro: Wallet,
-  "Dev&TI": Code2,
-  Outros: Compass,
 };
 
 const categoryStyles: Record<ActivityCategory, string> = {
@@ -83,12 +59,12 @@ const categoryImages: Record<ActivityCategory, string> = {
 
 function statusPresentation(status: ActivityStatus) {
   if (status === "Concluído") {
-    return { className: "status-done", icon: Check };
+    return { className: "status-done" };
   }
   if (status === "Em andamento") {
-    return { className: "status-in-progress", icon: Clock3 };
+    return { className: "status-in-progress" };
   }
-  return { className: "status-planned", icon: Circle };
+  return { className: "status-planned" };
 }
 
 const priorityPresentation: Record<
@@ -118,9 +94,12 @@ export function ExpandingCards({
         const cardKey = activity.cardKey ?? activity.id;
         const isExpanded =
           expandedId === cardKey || hoveredId === cardKey || focusedId === cardKey;
-        const Icon = categoryIcons[activity.category];
         const status = statusPresentation(activity.status);
-        const StatusIcon = status.icon;
+        const statusTone = activity.status === "Concluído"
+          ? "green"
+          : activity.status === "Em andamento"
+            ? "blue"
+            : "sand";
         const priority = priorityPresentation[activity.priority];
         const priorityLabel = `${activity.priority} · ${ACTIVITY_PRIORITY_LABELS[activity.priority]}`;
         const repetition = recurrenceLabel(activity);
@@ -220,14 +199,13 @@ export function ExpandingCards({
 
             <div className="expanding-card__topline">
               <span className={cn("category-mark", categoryStyles[activity.category])}>
-                <Icon aria-hidden="true" size={15} strokeWidth={1.5} />
                 {activity.category}
               </span>
               <AnimatedDropdown
                 ariaLabel={`Alterar status na capa de ${activity.title}`}
                 className={cn("status-mark", status.className)}
                 disabled={activity.isHistory && !activity.canReopen}
-                leadingIcon={StatusIcon}
+                leadingAdornment={<ActivityStatusIcon size={13} tone={statusTone} />}
                 onChange={(nextStatus) => onStatusChange(activity, nextStatus)}
                 options={ACTIVITY_STATUSES}
                 value={activity.status}

@@ -11,6 +11,7 @@ import {
   useRef,
   useState,
   type KeyboardEvent,
+  type ReactNode,
 } from "react";
 import { cn } from "@/lib/utils";
 
@@ -40,6 +41,7 @@ type AnimatedDropdownProps<Value extends string> = {
   getPortalContainer?: () => HTMLElement | null;
   id?: string;
   leadingIcon?: LucideIcon;
+  leadingAdornment?: ReactNode;
   name?: string;
   onChange?: (value: Value) => void;
   options: readonly DropdownOptionInput<Value>[];
@@ -80,6 +82,7 @@ export function AnimatedDropdown<Value extends string>({
   getPortalContainer,
   id,
   leadingIcon: LeadingIcon,
+  leadingAdornment,
   name,
   onChange,
   options,
@@ -398,9 +401,9 @@ export function AnimatedDropdown<Value extends string>({
         role="combobox"
         type="button"
       >
-        {LeadingIcon && (
+        {LeadingIcon ? (
           <LeadingIcon aria-hidden="true" size={14} strokeWidth={1.6} />
-        )}
+        ) : leadingAdornment}
         <span className="animated-dropdown__value">{selectedLabel}</span>
         <motion.span
           animate={{ rotate: isOpen ? 180 : 0 }}

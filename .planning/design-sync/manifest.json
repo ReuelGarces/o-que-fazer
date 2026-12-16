@@ -1,0 +1,134 @@
+{
+  "approvals": {
+    "shared": {
+      "components": {},
+      "tokens": null
+    }
+  },
+  "baseline": {
+    "captured_at": "2026-12-16T13:52:10Z",
+    "components": {
+      "c7o3ucolju": {
+        "name": "Cartão de atividade",
+        "sha256": "3a3fe46b6afb85ddc477b46a081b91c16e07e94a55263ce84565bf3069465c48"
+      },
+      "cb9awcjqop": {
+        "name": "Indicador",
+        "sha256": "c07eef8665fce4f01e4d2f8388b842edacb271734002fd20d647cf4f707212c6"
+      },
+      "cznsvbcuwr": {
+        "name": "Botão",
+        "sha256": "c6f72e7fde97bd97a2ebd01c02e6d7844c3c0d1af3f2a93854e40becf61d316b"
+      }
+    },
+    "frames": {
+      "u10aBADAbN": {
+        "approval": {
+          "approvedAt": 1797428906529,
+          "approvedBy": "Reuel Garcês",
+          "approvedByUserId": "NsV7RyfTDGejo0KRm4d3IwKGxKuCEyaV",
+          "approvedFrameUpdatedAt": 1797428829741,
+          "category": "approved",
+          "status": "ready_for_dev",
+          "statusId": "approved"
+        },
+        "height": 2507,
+        "html_available": true,
+        "html_sha256": "02ca437a05432efef01d6bceebcf1ae5e1ba3e5467dac535f467c159037d942f",
+        "name": "O que fazer — Tela principal",
+        "page_id": "HP82cJe_Vz:page1",
+        "revision": "sha256:02ca437a05432efef01d6bceebcf1ae5e1ba3e5467dac535f467c159037d942f",
+        "status_category": "approved",
+        "updated_at": "2026-12-16T13:48:26.530Z",
+        "width": 1440
+      }
+    },
+    "guidelines_sha256": "7772068d665817d4a67c49000dce389c432741a328b9cc30d58d33f55a8c753a",
+    "prototype_sha256": "1b3b275a1ed8c715ba137c7895146254fb45e2736b315160b4764a94ebb92a6d",
+    "tokens_sha256": "0f794591f64b012a2355cb3fd90d40bb537fb96c454aafd089af70426ba671c1",
+    "updated_at": "2026-12-16T13:52:10Z"
+  },
+  "canvas": {
+    "id": "HP82cJe_Vz",
+    "name": "O que fazer"
+  },
+  "mapping": {
+    "components": {
+      "c7o3ucolju": {
+        "name": "Cartão de atividade",
+        "source_files": [
+          "components/ui/expanding-cards.tsx"
+        ]
+      },
+      "cb9awcjqop": {
+        "name": "Indicador",
+        "source_files": [
+          "components/activities-app.tsx"
+        ]
+      },
+      "cznsvbcuwr": {
+        "name": "Botão",
+        "source_files": [
+          "components/ui/button.tsx"
+        ]
+      }
+    },
+    "frames": {
+      "u10aBADAbN": {
+        "components": [
+          "cznsvbcuwr",
+          "cb9awcjqop",
+          "c7o3ucolju"
+        ],
+        "name": "O que fazer — Tela principal",
+        "notes": "",
+        "shared_files": [
+          "app/globals.css"
+        ],
+        "source_files": [
+          "components/activities-app.tsx",
+          "app/page.tsx"
+        ]
+      }
+    },
+    "tokens": {
+      "source_files": [
+        "app/globals.css"
+      ]
+    }
+  },
+  "provider": "doop",
+  "schema_version": 1,
+  "verification": {
+    "commands": [
+      {
+        "argv": [
+          "npm",
+          "run",
+          "lint"
+        ],
+        "cwd": ".",
+        "name": "lint"
+      },
+      {
+        "argv": [
+          "npx",
+          "tsc",
+          "--noEmit",
+          "--incremental",
+          "false"
+        ],
+        "cwd": ".",
+        "name": "typecheck"
+      },
+      {
+        "argv": [
+          "npm",
+          "test"
+        ],
+        "cwd": ".",
+        "name": "test"
+      }
+    ]
+  }
+}
