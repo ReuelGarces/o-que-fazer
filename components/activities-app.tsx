@@ -994,12 +994,6 @@ function ActivitiesAppContent({ profile }: { profile: Profile }) {
                     );
                   })}
                 </div>
-                {filteredCount > 0 && (
-                  <div className="cards-footnote">
-                    <span><span className="footnote-dot" /> {activeFilters ? `${filteredCount} ${filteredCount === 1 ? "resultado" : "resultados"}` : `${activities.length} ${activities.length === 1 ? "ideia guardada" : "ideias guardadas"}`}</span>
-                    <span>Passe o cursor ou toque em um card para ver detalhes</span>
-                  </div>
-                )}
               </>
             ) : loaded && activities.length === 0 ? (
               <div className="empty-state">

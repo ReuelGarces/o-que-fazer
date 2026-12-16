@@ -1936,28 +1936,6 @@ summary:focus-visible {
   text-decoration: underline;
 }
 
-.cards-footnote {
-  display: flex;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 13px 3px 0;
-  color: var(--text-secondary);
-  font-size: 12px;
-}
-
-.cards-footnote > span:first-child {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.footnote-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--primary);
-}
-
 .loading-state {
   display: flex;
   min-height: 200px;
@@ -3034,14 +3012,6 @@ summary:focus-visible {
     font-size: 10px;
   }
 
-  .cards-footnote {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 6px;
-    padding-top: 10px;
-    font-size: 10px;
-  }
-
   .empty-state,
   .empty-state--small {
     min-height: 0;
@@ -3660,7 +3630,6 @@ html[data-theme="dark"] .app-shell .status-defaults__switch::after {
 html[data-theme="dark"] .app-shell .status-defaults__content > p,
 html[data-theme="dark"] .app-shell .status-defaults__hint,
 html[data-theme="dark"] .app-shell .activity-status-group__count,
-html[data-theme="dark"] .app-shell .cards-footnote,
 html[data-theme="dark"] .app-shell .loading-state,
 html[data-theme="dark"] .app-shell .empty-state p,
 html[data-theme="dark"] .app-shell .footer-links a,
@@ -3949,15 +3918,15 @@ html[data-theme="dark"] .app-shell .toast-note {
   flex: 0 0 auto;
 }
 
-.app-shell .expanding-card .status-mark:is(:hover, :focus-visible) .activity-status-icon__ring,
-.app-shell .expanding-card .status-mark:is(:hover, :focus-visible) .activity-status-icon__detail {
+.app-shell .expanding-card:is(:hover, :focus-within) .status-mark .activity-status-icon__ring,
+.app-shell .expanding-card:is(:hover, :focus-within) .status-mark .activity-status-icon__detail {
   animation-name: icon-draw-hover;
   animation-duration: 600ms;
   animation-timing-function: ease-out;
   animation-fill-mode: both;
 }
 
-.app-shell .expanding-card .status-mark:is(:hover, :focus-visible) .activity-status-icon__detail {
+.app-shell .expanding-card:is(:hover, :focus-within) .status-mark .activity-status-icon__detail {
   animation-delay: 120ms;
 }
 
@@ -3965,7 +3934,7 @@ html[data-theme="dark"] .app-shell .toast-note {
   transition: transform 600ms cubic-bezier(.4, 0, .2, 1);
 }
 
-.app-shell .expanding-card .status-mark.status-in-progress:is(:hover, :focus-visible) .activity-status-icon {
+.app-shell .expanding-card:is(:hover, :focus-within) .status-mark.status-in-progress .activity-status-icon {
   transform: rotate(360deg);
 }
 
