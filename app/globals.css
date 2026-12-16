@@ -1936,28 +1936,6 @@ summary:focus-visible {
   text-decoration: underline;
 }
 
-.cards-footnote {
-  display: flex;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 13px 3px 0;
-  color: var(--text-secondary);
-  font-size: 12px;
-}
-
-.cards-footnote > span:first-child {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.footnote-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--primary);
-}
-
 .loading-state {
   display: flex;
   min-height: 200px;
@@ -3034,14 +3012,6 @@ summary:focus-visible {
     font-size: 10px;
   }
 
-  .cards-footnote {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 6px;
-    padding-top: 10px;
-    font-size: 10px;
-  }
-
   .empty-state,
   .empty-state--small {
     min-height: 0;
@@ -3660,7 +3630,6 @@ html[data-theme="dark"] .app-shell .status-defaults__switch::after {
 html[data-theme="dark"] .app-shell .status-defaults__content > p,
 html[data-theme="dark"] .app-shell .status-defaults__hint,
 html[data-theme="dark"] .app-shell .activity-status-group__count,
-html[data-theme="dark"] .app-shell .cards-footnote,
 html[data-theme="dark"] .app-shell .loading-state,
 html[data-theme="dark"] .app-shell .empty-state p,
 html[data-theme="dark"] .app-shell .footer-links a,
@@ -3885,4 +3854,165 @@ html[data-theme="dark"] .app-shell .optional-fields {
 
 html[data-theme="dark"] .app-shell .toast-note {
   box-shadow: 0 14px 36px rgb(0 0 0 / 38%);
+}
+
+/* Main screen proportions and corners from the approved design. */
+.app-shell .hero {
+  min-height: 760px;
+  background-color: #2a243d;
+}
+
+.app-shell .hero h1 {
+  font-family: var(--font-sans);
+  font-size: clamp(3.5rem, 8vw, 7.2rem);
+}
+
+.app-shell .content-background .page-main {
+  min-height: 0;
+  margin-top: -26px;
+  padding: 56px clamp(24px, 5vw, 60px) 24px;
+}
+
+.app-shell .stats-row,
+.app-shell .stat-icon {
+  border-radius: 10px;
+}
+
+.app-shell .stat-card {
+  justify-content: flex-start;
+  gap: 14px;
+  padding: 12px 24px;
+  text-align: left;
+}
+
+.app-shell .section-heading h2 { font-family: var(--font-sans); }
+.app-shell .heading-count { min-width: 32px; border-radius: 10px; margin-left: 0; }
+
+.app-shell .activity-status-group > summary {
+  border-radius: 10px;
+  transition: background-color 180ms ease;
+}
+
+.app-shell .expanding-card {
+  height: var(--card-height, 270px);
+  border-radius: 10px;
+}
+
+.app-shell .expanding-card.is-expanded {
+  --card-height: 356px;
+}
+
+.app-shell .expanding-card__cover {
+  border-radius: 10px 10px 0 0;
+}
+
+.app-shell .expanding-card__title {
+  font-family: var(--font-sans);
+}
+
+.app-shell .expanding-card.is-expanded .expanding-card__title {
+  font-size: clamp(23px, 2.2vw, 29px);
+}
+
+.app-shell .expanding-card .status-mark .activity-status-icon {
+  flex: 0 0 auto;
+}
+
+.app-shell .expanding-card:is(:hover, :focus-within) .status-mark .activity-status-icon__ring,
+.app-shell .expanding-card:is(:hover, :focus-within) .status-mark .activity-status-icon__detail {
+  animation-name: icon-draw-hover;
+  animation-duration: 600ms;
+  animation-timing-function: ease-out;
+  animation-fill-mode: both;
+}
+
+.app-shell .expanding-card:is(:hover, :focus-within) .status-mark .activity-status-icon__detail {
+  animation-delay: 120ms;
+}
+
+.app-shell .expanding-card .status-mark.status-in-progress .activity-status-icon {
+  transition: transform 600ms cubic-bezier(.4, 0, .2, 1);
+}
+
+.app-shell .expanding-card:is(:hover, :focus-within) .status-mark.status-in-progress .activity-status-icon {
+  transform: rotate(360deg);
+}
+
+.app-shell .footer {
+  min-height: 440px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  margin: 0;
+  padding: 64px 24px;
+  text-align: center;
+}
+
+.location-mark__outline,
+.activity-status-icon__ring,
+.activity-status-icon__detail {
+  stroke-dasharray: 1;
+  animation: icon-draw 600ms ease-out both;
+}
+
+.activity-status-icon__detail { animation-delay: 550ms; }
+.location-mark__center, .location-mark__base {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: icon-appear 200ms ease-out 600ms both;
+}
+.location-mark__base { animation-delay: 780ms; }
+.stat-icon--blue .activity-status-icon {
+  transition: transform 600ms cubic-bezier(.4, 0, .2, 1);
+}
+.stat-card:hover .stat-icon--blue .activity-status-icon,
+.stat-card:focus-visible .stat-icon--blue .activity-status-icon {
+  transform: rotate(360deg);
+}
+
+.app-shell :is(.stat-card, .activity-status-group > summary):is(:hover, :focus-visible)
+  :is(.activity-status-icon__ring, .activity-status-icon__detail) {
+  animation-name: icon-draw-hover;
+  animation-duration: 600ms;
+  animation-timing-function: ease-out;
+  animation-fill-mode: both;
+}
+
+.app-shell :is(.stat-card, .activity-status-group > summary):is(:hover, :focus-visible)
+  .activity-status-icon__detail {
+  animation-delay: 120ms;
+}
+
+.app-shell .brand:is(:hover, :focus-visible) .location-mark__outline {
+  animation-name: icon-draw-hover;
+  animation-duration: 600ms;
+  animation-timing-function: ease-out;
+  animation-fill-mode: both;
+}
+
+.app-shell .brand:is(:hover, :focus-visible) :is(.location-mark__center, .location-mark__base) {
+  animation-name: icon-appear-hover;
+  animation-duration: 220ms;
+  animation-timing-function: ease-out;
+  animation-fill-mode: both;
+}
+
+@keyframes icon-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes icon-draw-hover { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes icon-appear { from { transform: scale(0); } to { transform: scale(1); } }
+@keyframes icon-appear-hover { from { transform: scale(0); } to { transform: scale(1); } }
+
+@media (max-width: 700px) {
+  .app-shell .hero h1 { font-size: clamp(3rem, 12vw, 4.2rem); }
+  .app-shell .content-background .page-main { padding: 36px 18px 24px; }
+  .app-shell .stat-card { gap: 7px; padding: 12px clamp(8px, 2vw, 14px); }
+  .app-shell .expanding-card { height: var(--card-height, 144px); }
+  .app-shell .expanding-card.is-expanded { --card-height: 368px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .location-mark__outline, .location-mark__center, .location-mark__base,
+  .activity-status-icon__ring, .activity-status-icon__detail { animation: none; }
+  .stat-icon--blue .activity-status-icon { transition: none; }
 }

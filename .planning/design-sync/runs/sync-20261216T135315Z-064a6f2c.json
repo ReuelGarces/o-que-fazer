@@ -1,0 +1,60 @@
+{
+  "agent": "codex",
+  "attempts": [],
+  "baseline_advanced": [],
+  "baseline_updated_at": "2026-12-16T13:52:10Z",
+  "canvas": {
+    "id": "HP82cJe_Vz",
+    "name": "O que fazer"
+  },
+  "created_at": "2026-12-16T13:53:15Z",
+  "kind": "sync",
+  "pending": [],
+  "provider": "doop",
+  "run_id": "sync-20261216T135315Z-064a6f2c",
+  "schema_version": 1,
+  "selected": {
+    "components": [],
+    "frames": [],
+    "tokens": false
+  },
+  "snapshot_ref": null,
+  "snapshot_sha256": "d636c63c86e119414cf57bc6c0eae69df1f5e7200619b42e300baf98a74ff985",
+  "status": "no-eligible-changes",
+  "units": [],
+  "updated_at": "2026-12-16T13:53:15Z",
+  "verification": {
+    "commands": [
+      {
+        "argv": [
+          "npm",
+          "run",
+          "lint"
+        ],
+        "cwd": ".",
+        "name": "lint"
+      },
+      {
+        "argv": [
+          "npx",
+          "tsc",
+          "--noEmit",
+          "--incremental",
+          "false"
+        ],
+        "cwd": ".",
+        "name": "typecheck"
+      },
+      {
+        "argv": [
+          "npm",
+          "test"
+        ],
+        "cwd": ".",
+        "name": "test"
+      }
+    ],
+    "passed": null,
+    "results": []
+  }
+}

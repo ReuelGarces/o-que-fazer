@@ -1,0 +1,234 @@
+{
+  "agent": "codex",
+  "baseline_advanced": [],
+  "canvas": {
+    "id": "HP82cJe_Vz",
+    "name": "O que fazer"
+  },
+  "created_at": "2026-12-16T13:53:15Z",
+  "diff": {
+    "baseline_updated_at": "2026-12-16T13:52:10Z",
+    "canvas": {
+      "id": "HP82cJe_Vz",
+      "name": "O que fazer"
+    },
+    "capture_integrity": {
+      "canvas": {
+        "id": "HP82cJe_Vz",
+        "name": "O que fazer"
+      },
+      "components_incomplete": false,
+      "frames": [
+        {
+          "canvas_updated_at": "2026-12-16T13:48:26.530Z",
+          "complete": true,
+          "discrepancy": "provider_serialization_unit_difference",
+          "expanded_utf8_bytes": 133897,
+          "frame_id": "u10aBADAbN",
+          "has_more": false,
+          "html_sha256": "02ca437a05432efef01d6bceebcf1ae5e1ba3e5467dac535f467c159037d942f",
+          "next_cursor": null,
+          "observed_char_count": 69535,
+          "observed_utf8_bytes": 69630,
+          "provider_html_bytes": 110986,
+          "provider_sha256": null,
+          "reason": null,
+          "retrieval_method": "get_frame",
+          "status": "verified_with_metadata_discrepancy",
+          "truncated": false,
+          "updated_at": "2026-12-16T13:48:26.530Z"
+        }
+      ],
+      "incomplete_frames": [],
+      "provider": "doop",
+      "tokens_incomplete": false
+    },
+    "components": [
+      {
+        "approval": null,
+        "approved": false,
+        "baseline_sha256": "3a3fe46b6afb85ddc477b46a081b91c16e07e94a55263ce84565bf3069465c48",
+        "change": "none",
+        "component_id": "c7o3ucolju",
+        "current_sha256": "3a3fe46b6afb85ddc477b46a081b91c16e07e94a55263ce84565bf3069465c48",
+        "kind": "component",
+        "name": "Cartão de atividade",
+        "reason": null,
+        "source_files": [
+          "components/ui/expanding-cards.tsx"
+        ],
+        "status": "unchanged",
+        "unit": "component:c7o3ucolju"
+      },
+      {
+        "approval": null,
+        "approved": false,
+        "baseline_sha256": "c07eef8665fce4f01e4d2f8388b842edacb271734002fd20d647cf4f707212c6",
+        "change": "none",
+        "component_id": "cb9awcjqop",
+        "current_sha256": "c07eef8665fce4f01e4d2f8388b842edacb271734002fd20d647cf4f707212c6",
+        "kind": "component",
+        "name": "Indicador",
+        "reason": null,
+        "source_files": [
+          "components/activities-app.tsx"
+        ],
+        "status": "unchanged",
+        "unit": "component:cb9awcjqop"
+      },
+      {
+        "approval": null,
+        "approved": false,
+        "baseline_sha256": "c6f72e7fde97bd97a2ebd01c02e6d7844c3c0d1af3f2a93854e40becf61d316b",
+        "change": "none",
+        "component_id": "cznsvbcuwr",
+        "current_sha256": "c6f72e7fde97bd97a2ebd01c02e6d7844c3c0d1af3f2a93854e40becf61d316b",
+        "kind": "component",
+        "name": "Botão",
+        "reason": null,
+        "source_files": [
+          "components/ui/button.tsx"
+        ],
+        "status": "unchanged",
+        "unit": "component:cznsvbcuwr"
+      }
+    ],
+    "frames": [
+      {
+        "approval": {
+          "approvedAt": 1797428906529,
+          "approvedBy": "Reuel Garcês",
+          "approvedByUserId": "NsV7RyfTDGejo0KRm4d3IwKGxKuCEyaV",
+          "approvedFrameUpdatedAt": 1797428829741,
+          "category": "approved",
+          "status": "ready_for_dev",
+          "statusId": "approved"
+        },
+        "approval_reason": "approved",
+        "approval_valid": true,
+        "baseline_revision": "sha256:02ca437a05432efef01d6bceebcf1ae5e1ba3e5467dac535f467c159037d942f",
+        "capture_integrity": {
+          "canvas_updated_at": "2026-12-16T13:48:26.530Z",
+          "complete": true,
+          "discrepancy": "provider_serialization_unit_difference",
+          "expanded_utf8_bytes": 133897,
+          "frame_id": "u10aBADAbN",
+          "has_more": false,
+          "html_sha256": "02ca437a05432efef01d6bceebcf1ae5e1ba3e5467dac535f467c159037d942f",
+          "next_cursor": null,
+          "observed_char_count": 69535,
+          "observed_utf8_bytes": 69630,
+          "provider_html_bytes": 110986,
+          "provider_sha256": null,
+          "reason": null,
+          "retrieval_method": "get_frame",
+          "status": "verified_with_metadata_discrepancy",
+          "truncated": false,
+          "updated_at": "2026-12-16T13:48:26.530Z"
+        },
+        "change": "none",
+        "components": [
+          "cznsvbcuwr",
+          "cb9awcjqop",
+          "c7o3ucolju"
+        ],
+        "current_revision": "sha256:02ca437a05432efef01d6bceebcf1ae5e1ba3e5467dac535f467c159037d942f",
+        "frame_id": "u10aBADAbN",
+        "html_available": true,
+        "kind": "frame",
+        "missing_files": [],
+        "name": "O que fazer — Tela principal",
+        "reason": null,
+        "shared_files": [
+          "app/globals.css"
+        ],
+        "source_files": [
+          "components/activities-app.tsx",
+          "app/page.tsx"
+        ],
+        "status": "unchanged",
+        "unit": "frame:u10aBADAbN"
+      }
+    ],
+    "informational": {
+      "guidelines": {
+        "baseline_sha256": "7772068d665817d4a67c49000dce389c432741a328b9cc30d58d33f55a8c753a",
+        "change": "none",
+        "current_sha256": "7772068d665817d4a67c49000dce389c432741a328b9cc30d58d33f55a8c753a"
+      },
+      "prototype": {
+        "baseline_sha256": "1b3b275a1ed8c715ba137c7895146254fb45e2736b315160b4764a94ebb92a6d",
+        "change": "none",
+        "current_sha256": "1b3b275a1ed8c715ba137c7895146254fb45e2736b315160b4764a94ebb92a6d"
+      }
+    },
+    "mapping_issues": [],
+    "mapping_reconciliation": [],
+    "provider": "doop",
+    "schema_version": 1,
+    "snapshot_captured_at": "2026-12-16T13:53:10.201Z",
+    "summary": {
+      "blocked": 0,
+      "eligible": 0,
+      "frame_blocked": 0,
+      "frame_eligible": 0,
+      "frame_unapproved": 0,
+      "unapproved": 0,
+      "unchanged": 5
+    },
+    "tokens": {
+      "approval": null,
+      "approved": false,
+      "baseline_sha256": "0f794591f64b012a2355cb3fd90d40bb537fb96c454aafd089af70426ba671c1",
+      "change": "none",
+      "current_sha256": "0f794591f64b012a2355cb3fd90d40bb537fb96c454aafd089af70426ba671c1",
+      "kind": "tokens",
+      "reason": null,
+      "source_files": [
+        "app/globals.css"
+      ],
+      "status": "unchanged",
+      "unit": "tokens"
+    },
+    "unmapped_frames": [
+      {
+        "id": "fpD_l5s6v8",
+        "name": "Cartão de atividade"
+      },
+      {
+        "id": "xmTzrIkbAH",
+        "name": "Botão"
+      },
+      {
+        "id": "yFP9TUlTes",
+        "name": "Indicador"
+      }
+    ]
+  },
+  "eligible_units": [],
+  "kind": "sync-prepare",
+  "next_action": "No approved, mapped, eligible changes to implement. Unapproved changes were skipped and the baseline was not advanced.",
+  "pending": [],
+  "provider": "doop",
+  "run_id": "sync-20261216T135315Z-064a6f2c",
+  "schema_version": 1,
+  "snapshot_captured_at": "2026-12-16T13:53:10.201Z",
+  "snapshot_sha256": "d636c63c86e119414cf57bc6c0eae69df1f5e7200619b42e300baf98a74ff985",
+  "source_modified": false,
+  "status": "DESIGN_SYNC_NOTHING_ELIGIBLE",
+  "summary": {
+    "blocked": 0,
+    "eligible": 0,
+    "frame_blocked": 0,
+    "frame_eligible": 0,
+    "frame_unapproved": 0,
+    "unapproved": 0,
+    "unchanged": 5
+  },
+  "tasks": [],
+  "verification": {
+    "passed": null,
+    "reason": "nothing-eligible",
+    "results": []
+  }
+}

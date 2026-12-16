@@ -1,0 +1,1344 @@
+<!doctype html>
+<html lang="pt-BR"><head><link rel="stylesheet" data-doop-webfonts="" href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&amp;display=swap">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>O que fazer? — sua lista de ideias</title>
+<style>
+* { margin: 0; box-sizing: border-box; }
+html { min-height: 100%; overflow-x: clip; scroll-behavior: smooth; }
+body {
+  min-height: 100%;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  -webkit-font-smoothing: antialiased;
+}
+button, input, select, textarea { font: inherit; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+.app-shell { position: relative; isolation: isolate; display: flex; width: 100%; flex-direction: column; }
+
+/* Hero */
+.hero {
+  position: sticky;
+  top: 0;
+  z-index: 0;
+  isolation: isolate;
+  display: flex;
+  width: 100%;
+  min-height: 760px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 110px 24px 84px;
+  background: linear-gradient(rgba(24, 20, 38, .52), rgba(24, 20, 38, .58)), url("https://vmi3207780.tail4602b9.ts.net/a/jweDb6i2C_.webp") center / cover, #2a243d;
+  color: #ffffff;
+}
+.hero-grid {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 1fr 3fr 4fr 3fr 1fr;
+  pointer-events: none;
+}
+.hero-grid span + span { border-left: 1px solid rgba(255, 255, 255, .16); }
+.topbar {
+  display: flex;
+  min-height: 80px;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.22);
+}
+.hero-topbar {
+  position: absolute;
+  z-index: 4;
+  top: 0;
+  right: 0;
+  left: 0;
+  width: min(2800px, calc(100% - clamp(40px, 5vw, 120px)));
+  margin-inline: auto;
+}
+.brand, .footer-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: #ffffff;
+  font-family: var(--font-sans);
+  font-size: 18px;
+  text-decoration: none;
+}
+.brand-mark {
+  display: inline-grid;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  backdrop-filter: blur(10px);
+}
+.brand-period { color: #ded2ff; }
+.topbar-actions { display: flex; align-items: center; gap: 7px; }
+.profile-control { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.profile-orb {
+  position: relative;
+  display: inline-flex;
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  overflow: hidden;
+}
+.profile-orb__fallback {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: var(--primary);
+}
+.profile-orb__eye {
+  position: absolute;
+  top: 34%;
+  width: 13%;
+  height: 28%;
+  border-radius: 999px;
+  background: #ffffff;
+}
+.profile-orb__eye--l { left: 31%; }
+.profile-orb__eye--r { left: 56%; }
+.profile-orb canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+.dropdown-menu { position: relative; flex: 0 0 auto; }
+.profile-menu__trigger, .books-link {
+  display: inline-flex;
+  max-width: 220px;
+  min-height: 44px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0;
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  box-shadow: 0 2px 4px rgb(0 0 0 / 8%);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 220ms ease;
+}
+.profile-menu__trigger:hover, .books-link:hover { background: #6a5b9f; }
+.profile-menu__name, .books-link__name { overflow: hidden; padding: 0 16px; text-overflow: ellipsis; white-space: nowrap; }
+.profile-menu__chevron, .books-link__icon {
+  display: flex;
+  width: 42px;
+  min-height: 44px;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  border-left: 1px solid rgb(255 255 255 / 30%);
+}
+.profile-menu__chevron svg { transition: transform 180ms ease; }
+.profile-menu__trigger[aria-expanded="true"] .profile-menu__chevron svg { transform: rotate(180deg); }
+.dropdown-menu__panel {
+  position: absolute;
+  z-index: 80;
+  top: calc(100% + 8px);
+  right: 0;
+  width: min(340px, calc(100vw - 24px));
+  padding: 8px;
+  border: 2px solid #e2e8f0;
+  border-radius: 10px;
+  background: #f1f5f9;
+  color: var(--foreground);
+  box-shadow: 0 10px 15px -3px rgb(30 41 59 / 18%), 0 4px 6px -4px rgb(30 41 59 / 16%);
+  transform-origin: top right;
+  animation: dropdown-enter 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.dropdown-menu__panel[hidden] { display: none; }
+.profile-menu__content { display: grid; gap: 4px; }
+.profile-menu__theme-row { display: flex; min-height: 62px; align-items: center; justify-content: space-between; gap: 12px; padding: 7px 8px 10px; }
+.profile-menu__theme-copy { display: grid; gap: 4px; }
+.profile-menu__theme-copy strong { font-size: 13px; font-weight: 600; }
+.profile-menu__theme-copy span { color: var(--text-secondary); font-size: 12px; }
+.profile-menu__divider { height: 1px; margin: 2px 4px; background: var(--border); }
+.profile-menu__link {
+  display: flex;
+  min-height: 40px;
+  align-items: center;
+  gap: 10px;
+  padding: 0 10px;
+  border-radius: 9px;
+  color: var(--foreground);
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+}
+.profile-menu__link:hover { background: var(--secondary); }
+.profile-menu__link svg { margin-left: auto; color: var(--text-secondary); }
+.hero-signout {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 17px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 220ms ease;
+}
+.hero-signout:hover { background: rgba(255, 255, 255, 0.14); }
+
+/* SkyToggle */
+.sky-toggle-wrap { display: inline-flex; align-items: center; justify-content: center; line-height: 1; }
+.sky-switch {
+  --toggle-size: 14px;
+  --container-width: 5.625em;
+  --container-height: 2.5em;
+  --container-radius: 6.25em;
+  --circle-container-diameter: 3.375em;
+  --sun-moon-diameter: 2.125em;
+  --circle-container-offset: calc((var(--circle-container-diameter) - var(--container-height)) / 2 * -1);
+  --transition: 0.5s cubic-bezier(0, -0.02, 0.4, 1.25);
+  --circle-transition: 0.3s cubic-bezier(0, -0.02, 0.35, 1.17);
+  position: relative;
+  display: inline-block;
+  font-size: var(--toggle-size);
+  cursor: pointer;
+}
+.sky-switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.sky-container {
+  position: relative;
+  width: var(--container-width);
+  height: var(--container-height);
+  overflow: hidden;
+  border-radius: var(--container-radius);
+  background-color: #3d7eae;
+  box-shadow: 0 -0.062em 0.062em rgb(0 0 0 / 25%), 0 0.062em 0.125em rgb(255 255 255 / 94%);
+  transition: var(--transition);
+}
+.sky-circle {
+  position: absolute;
+  top: var(--circle-container-offset);
+  left: var(--circle-container-offset);
+  display: flex;
+  width: var(--circle-container-diameter);
+  height: var(--circle-container-diameter);
+  border-radius: var(--container-radius);
+  background-color: rgb(255 255 255 / 10%);
+  box-shadow: inset 0 0 0 3.375em rgb(255 255 255 / 10%), 0 0 0 0.625em rgb(255 255 255 / 10%), 0 0 0 1.25em rgb(255 255 255 / 10%);
+  transition: var(--circle-transition);
+}
+.sky-sunmoon {
+  position: relative;
+  z-index: 2;
+  width: var(--sun-moon-diameter);
+  height: var(--sun-moon-diameter);
+  margin: auto;
+  overflow: hidden;
+  border-radius: var(--container-radius);
+  background-color: #ecca2f;
+  box-shadow: inset 0.062em 0.062em 0.062em rgb(254 255 239 / 61%), inset 0 -0.062em 0.062em #a1872a;
+  transition: var(--transition);
+}
+.sky-moon {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform: translateX(100%);
+  border-radius: inherit;
+  background-color: #c4c9d1;
+  box-shadow: inset 0.062em 0.062em 0.062em rgb(254 255 239 / 61%), inset 0 -0.062em 0.062em #969696;
+  transition: var(--transition);
+}
+.sky-spot { position: absolute; top: 0.75em; left: 0.312em; width: 0.75em; height: 0.75em; border-radius: 50%; background: #959db1; }
+.sky-spot:nth-of-type(2) { top: 0.937em; left: 1.375em; width: 0.375em; height: 0.375em; }
+.sky-spot:nth-of-type(3) { top: 0.312em; left: 0.812em; width: 0.25em; height: 0.25em; }
+.sky-clouds {
+  position: absolute;
+  bottom: -0.625em;
+  left: 0.312em;
+  width: 1.25em;
+  height: 1.25em;
+  border-radius: 50%;
+  background-color: #f3fdff;
+  box-shadow: 0.937em 0.312em #f3fdff, -0.312em -0.312em #aacadf, 1.437em 0.375em #f3fdff, 0.5em -0.125em #aacadf, 2.187em 0 #f3fdff, 1.25em -0.062em #aacadf, 2.937em 0.312em #f3fdff, 2em -0.312em #aacadf, 3.625em -0.062em #f3fdff, 2.625em 0 #aacadf, 4.5em -0.312em #f3fdff, 3.375em -0.437em #aacadf;
+  transition: var(--transition);
+}
+.sky-stars {
+  position: absolute;
+  top: -100%;
+  left: 0.312em;
+  width: 2.75em;
+  color: #ffffff;
+  transition: var(--transition);
+}
+.sky-switch input:checked + .sky-container { background-color: #1d1f2c; }
+.sky-switch input:checked + .sky-container .sky-circle { left: calc(100% - var(--circle-container-offset) - var(--circle-container-diameter)); }
+.sky-switch input:checked + .sky-container .sky-moon { transform: translateX(0); }
+.sky-switch input:checked + .sky-container .sky-clouds { bottom: -4.062em; }
+.sky-switch input:checked + .sky-container .sky-stars { top: 50%; transform: translateY(-50%); }
+
+.hero-copy { position: relative; z-index: 2; width: min(980px, 100%); text-align: center; }
+.hero h1 {
+  margin: 0;
+  color: #ffffff;
+  font-family: var(--font-sans);
+  font-size: clamp(3.5rem, 8vw, 7.2rem);
+  font-weight: 400;
+  letter-spacing: -0.035em;
+  line-height: 1.02;
+}
+.hero-copy p {
+  max-width: 720px;
+  margin: 22px auto 32px;
+  color: rgba(255, 255, 255, 0.91);
+  font-size: clamp(16px, 1.5vw, 20px);
+  font-weight: 300;
+  line-height: 1.7;
+}
+.hero-cta-wrap { display: inline-flex; justify-content: center; }
+.hero-scroll-cue {
+  position: absolute;
+  z-index: 2;
+  bottom: 28px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: rgba(255, 255, 255, 0.84);
+  font-size: 12px;
+  text-decoration: none;
+  transition: color 180ms ease, transform 180ms ease;
+}
+.hero-scroll-cue:hover { color: #ffffff; transform: translateY(2px); }
+
+/* Content Background Gradient Glow */
+.content-background { position: relative; isolation: isolate; z-index: 1; width: 100%; }
+.content-background__glow {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 85% 65% at 8% 8%, rgba(175, 109, 255, 0.42), transparent 60%),
+    radial-gradient(ellipse 75% 60% at 75% 35%, rgba(255, 235, 170, 0.55), transparent 62%),
+    radial-gradient(ellipse 70% 60% at 15% 80%, rgba(255, 100, 180, 0.40), transparent 62%),
+    radial-gradient(ellipse 70% 60% at 92% 92%, rgba(120, 190, 255, 0.45), transparent 62%),
+    linear-gradient(180deg, #f7eaff 0%, #fde2ea 100%);
+}
+html[data-doop-theme="dark"] .content-background__glow,
+html[data-theme="dark"] .content-background__glow {
+  background:
+    radial-gradient(ellipse 80% 60% at 8% 8%, rgb(109 79 158 / 24%), transparent 62%),
+    radial-gradient(ellipse 70% 55% at 82% 38%, rgb(68 74 125 / 23%), transparent 64%),
+    radial-gradient(ellipse 70% 55% at 15% 85%, rgb(95 50 106 / 20%), transparent 64%),
+    linear-gradient(180deg, #171521 0%, #14121b 100%);
+}
+.page-main {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  margin-top: -26px;
+  padding: 56px clamp(24px, 5vw, 60px) 24px;
+  border-radius: 26px 26px 0 0;
+  background: transparent;
+}
+
+/* Stats Row */
+.stats-row {
+  display: grid;
+  width: 100%;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  overflow: hidden;
+  margin: 0 auto 56px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.72);
+  box-shadow: 0 9px 28px rgba(57, 52, 84, 0.07);
+  backdrop-filter: blur(14px);
+}
+.stats-row > :last-child,
+.stats-row > :last-child .oq-stat { border-right: 0; }
+html[data-doop-theme="dark"] .stats-row,
+html[data-theme="dark"] .stats-row {
+  border-color: rgba(146, 132, 187, 0.28);
+  background: rgba(34, 31, 49, 0.78);
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.22);
+}
+
+/* Collection Section & ExpandingIconButton */
+.collection-section { padding: 0 0 40px; }
+.section-heading { display: flex; min-height: 64px; align-items: center; gap: 14px; margin-bottom: 18px; }
+.section-heading > div { min-width: 0; }
+.section-heading h2 { margin: 0; color: var(--foreground); font-size: 38px; font-weight: 400; letter-spacing: -0.025em; line-height: 1.1; }
+.section-heading p { margin: 5px 0 0; color: var(--text-secondary); font-size: 14px; line-height: 1.5; }
+.heading-count {
+  display: inline-flex;
+  min-width: 42px;
+  min-height: 32px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 9px;
+  border: 1px solid rgba(125, 110, 183, 0.14);
+  border-radius: 999px;
+  background: var(--secondary);
+  color: var(--secondary-foreground);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+.expanding-icon-button {
+  position: relative;
+  display: inline-flex;
+  width: 40px;
+  min-width: 40px;
+  height: 40px;
+  min-height: 40px;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: flex-start;
+  overflow: hidden;
+  margin-left: auto;
+  padding: 0;
+  border: 1px solid var(--primary);
+  border-radius: 999px;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  box-shadow: 0 9px 22px rgba(83, 70, 137, 0.2);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    width 300ms cubic-bezier(0.22, 1, 0.36, 1),
+    min-width 300ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 220ms ease,
+    border-color 220ms ease,
+    box-shadow 220ms ease;
+}
+.expanding-icon-button:hover,
+.expanding-icon-button:focus-visible {
+  width: 170px;
+  min-width: 170px;
+}
+.expanding-icon-button__icon {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  transition: left 300ms cubic-bezier(0.22, 1, 0.36, 1), transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.expanding-icon-button__label {
+  position: absolute;
+  top: 50%;
+  left: 42px;
+  opacity: 0;
+  transform: translate(6px, -50%);
+  transition: opacity 180ms ease, transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  white-space: nowrap;
+}
+.expanding-icon-button:hover .expanding-icon-button__icon,
+.expanding-icon-button:focus-visible .expanding-icon-button__icon {
+  left: 15px;
+  transform: translateY(-50%);
+}
+.expanding-icon-button:hover .expanding-icon-button__label,
+.expanding-icon-button:focus-visible .expanding-icon-button__label {
+  opacity: 1;
+  transform: translate(0, -50%);
+}
+
+/* Filters Panel & AnimatedDropdown */
+.filters-panel {
+  display: flex;
+  min-height: 60px;
+  align-items: center;
+  gap: 6px;
+  padding: 7px;
+  border: 1px solid var(--border);
+  border-radius: 17px;
+  background: rgba(255, 255, 255, 0.69);
+  box-shadow: 0 8px 28px rgba(58, 54, 91, 0.055);
+  backdrop-filter: blur(14px);
+}
+html[data-doop-theme="dark"] .filters-panel,
+html[data-theme="dark"] .filters-panel {
+  background: rgba(33, 30, 46, 0.88);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.16);
+}
+.search-with-category { display: flex; min-width: 0; height: 44px; flex: 1 1 420px; align-items: center; color: #675b93; }
+.search-with-category__category-wrap { position: relative; display: flex; height: 34px; flex: 0 0 182px; align-items: center; border-right: 1px solid rgba(91, 87, 156, 0.16); }
+.search-with-category__query { display: flex; min-width: 0; height: 40px; flex: 1 1 auto; align-items: center; gap: 4px; padding: 0 5px 0 12px; }
+.search-with-category__input { width: 100%; min-width: 0; border: 0; outline: none; background: transparent; color: var(--foreground); font-size: 14px; }
+.search-with-category__input::placeholder { color: var(--text-secondary); opacity: 1; }
+.clear-search { display: grid; width: 30px; height: 30px; flex: 0 0 30px; place-items: center; border: 0; border-radius: 50%; background: transparent; color: var(--text-secondary); cursor: pointer; }
+.clear-search[hidden] { display: none; }
+.clear-search:hover { background: var(--secondary); color: var(--secondary-foreground); }
+.search-with-category__submit {
+  display: inline-grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border: 1px solid rgba(125, 110, 183, 0.2);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.76);
+  color: var(--secondary-foreground);
+  cursor: pointer;
+  transition: background-color 180ms ease, border-color 180ms ease;
+}
+.search-with-category__submit:hover { background: var(--secondary); border-color: rgba(125, 110, 183, 0.42); }
+.status-filter-wrap, .priority-filter-wrap {
+  position: relative;
+  display: inline-flex;
+  min-width: 0;
+  min-height: 42px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 11px;
+  color: var(--text-secondary);
+}
+.status-filter-wrap { flex: 0 1 185px; }
+.priority-filter-wrap { flex: 0 1 214px; }
+.anim-dd { position: relative; display: inline-flex; width: 100%; min-width: 0; }
+.anim-dd__trigger {
+  display: inline-flex;
+  width: 100%;
+  min-width: 0;
+  min-height: 36px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 8px;
+  border: 0;
+  background: transparent;
+  color: var(--foreground);
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+.anim-dd__value { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.anim-dd__chevron { display: inline-flex; flex: 0 0 auto; color: #675b93; transition: transform 180ms ease; }
+.anim-dd.is-open .anim-dd__chevron { transform: rotate(180deg); }
+.anim-dd__menu {
+  position: absolute;
+  z-index: 120;
+  top: calc(100% + 8px);
+  left: 0;
+  min-width: max(100%, 190px);
+  overflow: hidden;
+  border: 2px solid #e2e8f0;
+  border-radius: 6px;
+  background: #f1f5f9;
+  color: var(--foreground);
+  box-shadow: 0 10px 15px -3px rgb(30 41 59 / 18%), 0 4px 6px -4px rgb(30 41 59 / 16%);
+  animation: dropdown-enter 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.anim-dd__menu[hidden] { display: none; }
+.anim-dd__option {
+  display: flex;
+  width: 100%;
+  min-height: 36px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 12px;
+  border: 0;
+  border-bottom: 2px solid #e2e8f0;
+  background: #f8fafc;
+  color: var(--foreground);
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+  animation: option-slide 220ms ease both;
+  transition: background-color 140ms ease;
+}
+.anim-dd__option:last-child { border-bottom: 0; }
+.anim-dd__option:hover,
+.anim-dd__option[aria-selected="true"] { background: #e2e8f0; color: #303044; }
+.anim-dd__option[aria-selected="true"] { font-weight: 600; }
+
+/* Status Groups */
+.cards-area { margin-top: 19px; }
+.activity-status-groups { display: grid; gap: 13px; }
+.activity-status-group { border-bottom: 1px solid rgba(91, 87, 156, 0.16); }
+.activity-status-group > summary {
+  display: flex;
+  min-height: 62px;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 6px;
+  cursor: pointer;
+  list-style: none;
+  border-radius: 10px;
+  transition: background-color 180ms ease;
+}
+.activity-status-group > summary::-webkit-details-marker { display: none; }
+.activity-status-group > summary:hover { background: rgba(232, 229, 249, 0.42); }
+.activity-status-group__icon { display: grid; width: 34px; height: 34px; flex: 0 0 34px; place-items: center; border-radius: 11px; }
+.activity-status-group__icon--inProgress { background: #e2eaf7; color: #3c5e86; }
+.activity-status-group__icon--inProgress .clock-face { transform-box: view-box; transform-origin: 50% 50%; transform: rotate(0deg); transition: transform 600ms cubic-bezier(.4,0,.2,1); }
+.activity-status-group > summary:hover .clock-face, .activity-status-group > summary:focus-visible .clock-face { transform: rotate(360deg); }
+@media (prefers-reduced-motion: reduce) { .activity-status-group__icon--inProgress .clock-face { transition: none; } }
+.activity-status-group__icon--planned { background: #ece7ff; color: #5e4a9a; }
+.activity-status-group__icon--complete { background: #e5f1e9; color: #396b4f; }
+.activity-status-group__copy { display: flex; min-width: 0; flex: 1; align-items: baseline; gap: 10px; }
+.activity-status-group__title { color: var(--foreground); font-size: 16px; font-weight: 600; }
+.activity-status-group__count { color: var(--text-secondary); font-size: 12px; font-variant-numeric: tabular-nums; }
+.activity-status-group__chevron { color: var(--primary); transition: transform 180ms ease; }
+.activity-status-group[open] .activity-status-group__chevron { transform: rotate(180deg); }
+.activity-status-group__content { padding: 3px 0 20px; }
+
+.expanding-cards { display: flex; align-items: stretch; flex-wrap: wrap; gap: 13px; overflow: visible; }
+.expanding-cards > article.oq-card { border-radius: var(--radius-sm); }
+.expanding-cards > article.oq-card > .oq-card__cover { border-radius: var(--radius-sm) var(--radius-sm) 0 0; }
+.cards-footnote { display: flex; justify-content: space-between; gap: 16px; padding: 13px 3px 0; color: var(--text-secondary); font-size: 12px; }
+.cards-footnote > span:first-child { display: inline-flex; align-items: center; gap: 8px; }
+.footnote-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--primary); }
+
+/* Footer */
+.footer {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  width: 100%;
+  min-height: 440px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  padding: 64px 24px;
+  text-align: center;
+}
+.footer-icon-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 7px;
+  border: 1px dotted var(--secondary-foreground);
+  border-radius: 999px;
+}
+.footer-icon-link {
+  display: inline-flex;
+  width: 48px;
+  height: 48px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  color: var(--foreground);
+  text-decoration: none;
+  transition: background-color 180ms ease, color 180ms ease;
+}
+.footer-icon-link:hover { background: var(--card); }
+.footer-icon-link--home { background: var(--foreground); color: var(--background); }
+.footer-icon-link--home:hover { background: var(--secondary-foreground); }
+.footer-note { margin: 0; color: var(--text-secondary); font-size: 12px; }
+
+/* Activity Dialog & Delete Dialog */
+dialog.activity-dialog {
+  width: min(650px, calc(100% - 30px));
+  max-width: 650px;
+  margin: auto;
+  padding: 0;
+  overflow: auto;
+  border: 1px solid rgba(255, 255, 255, 0.88);
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.97);
+  color: var(--foreground);
+  box-shadow: 0 30px 90px rgba(36, 32, 58, 0.3);
+  backdrop-filter: blur(20px);
+}
+dialog.activity-dialog::backdrop { background: rgba(35, 32, 53, 0.55); backdrop-filter: blur(7px); }
+dialog.activity-dialog[open] { animation: dialog-enter 180ms ease-out; }
+.dialog-content { padding: 27px 28px 24px; }
+.dialog-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 22px; }
+.dialog-heading h2 { margin: 0; font-size: 29px; font-weight: 400; letter-spacing: -0.025em; }
+.dialog-close {
+  display: inline-grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+.dialog-close:hover { background: var(--secondary); }
+.activity-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 14px; }
+.form-field { display: flex; flex-direction: column; gap: 7px; font-size: 13px; font-weight: 500; }
+.form-field--wide { grid-column: 1 / -1; }
+.form-field input, .form-field textarea, .form-field select {
+  width: 100%;
+  min-height: 43px;
+  padding: 10px 12px;
+  border: 1px solid var(--input);
+  border-radius: 11px;
+  background: rgba(247, 247, 253, 0.92);
+  color: var(--foreground);
+  font-size: 14px;
+  outline: none;
+  transition: border-color 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
+}
+.form-field input:focus, .form-field textarea:focus {
+  border-color: var(--primary);
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(125, 110, 183, 0.14);
+}
+.scheduler { display: grid; gap: 14px; padding: 16px; border: 1px solid rgba(125, 110, 183, 0.16); border-radius: 16px; background: rgba(236, 235, 255, 0.43); }
+.scheduler__header { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.scheduler__header h3 { margin: 0; font-size: 14px; font-weight: 600; }
+.scheduler__header p { margin: 4px 0 0; color: var(--text-secondary); font-size: 12px; }
+.scheduler__switch {
+  position: relative;
+  display: inline-flex;
+  width: 52px;
+  height: 30px;
+  align-items: center;
+  padding: 3px;
+  border: 0;
+  border-radius: 999px;
+  background: #e1dfec;
+  cursor: pointer;
+  transition: background-color 180ms ease;
+}
+.scheduler__switch[aria-checked="true"] { background: var(--primary); }
+.scheduler__switch-thumb {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 1px 4px rgba(40, 36, 64, 0.18);
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.scheduler__switch[aria-checked="true"] .scheduler__switch-thumb { transform: translateX(22px); }
+.scheduler__day-list { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
+.scheduler__day {
+  min-height: 36px;
+  border: 1px solid rgba(125, 110, 183, 0.18);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.72);
+  color: #56516d;
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+.scheduler__day.is-selected { border-color: rgba(125, 110, 183, 0.4); background: #e7e2fa; color: #40365f; font-weight: 600; }
+.dialog-actions { display: flex; justify-content: flex-end; gap: 9px; margin-top: 3px; padding-top: 16px; border-top: 1px solid rgba(91, 87, 156, 0.15); }
+
+@keyframes dialog-enter {
+  from { opacity: 0; transform: translateY(7px) scale(0.99); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes dropdown-enter {
+  from { opacity: 0; transform: translateY(-10px) scale(0.95); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes option-slide {
+  from { opacity: 0; transform: translateX(-14px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+</style>
+</head><body>
+<main class="app-shell">
+<section aria-labelledby="hero-title" class="hero" id="inicio">
+  <div aria-hidden="true" class="hero-grid"><span></span><span></span><span></span><span></span><span></span></div>
+  <header class="topbar hero-topbar">
+    <a aria-label="O que fazer? — início" class="brand" href="#inicio">
+      <span class="brand-mark">
+        <svg aria-hidden="true" width="18" height="18" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-dasharray="42" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18c0 0 -5.14 -6 -5.14 -9.86c0 -2.84 2.3 -5.14 5.14 -5.14c2.84 0 5.14 2.3 5.14 5.14c0 3.86 -5.14 9.86 -5.14 9.86Z"><animate fill="freeze" attributeName="stroke-dashoffset" dur="0.5s" values="42;0"/></path><g fill="currentColor"><circle cx="12" cy="8.143"><animate fill="freeze" attributeName="r" begin="0.5s" dur="0.2s" to="2.5"/></circle><path d="M12 18c0 0 0 0 0 0c0 0 0 0 0 0l0 0c0 0 0 0 0 0c0 0 0 0 0 0c0 0 0 0 0 0c0 0 0 0 0 0l0 0c0 0 0 0 0 0c0 0 0 0 0 0Z"><animate fill="freeze" attributeName="d" begin="0.8s" dur="0.2s" to="M12 21c3.3 0 6 -1.1 6 -2.5c0 -0.7 -0.7 -1.3 -1.8 -1.8l0.6 -0.9c2 0.8 3.2 1.9 3.2 3.2c0 2.2 -3.6 4 -8 4c-4.4 0 -8 -1.8 -8 -4c0 -1.3 1.2 -2.4 3.1 -3.2l0.6 0.9c-1 0.5 -1.7 1.1 -1.7 1.8c0 1.4 2.7 2.5 6 2.5Z"/></path></g></svg>
+      </span>
+      <span>o que fazer<span class="brand-period">.</span></span>
+    </a>
+    <nav aria-label="Ações da lista" class="topbar-actions">
+      <div class="profile-control">
+        <span aria-hidden="true" class="profile-orb" data-live-orb="">
+          <span class="profile-orb__fallback" style="display: none;">
+            <span class="profile-orb__eye profile-orb__eye--l"></span>
+            <span class="profile-orb__eye profile-orb__eye--r"></span>
+          </span>
+          <canvas aria-hidden="true" width="46" height="46"></canvas>
+        </span>
+        <div class="dropdown-menu">
+          <button aria-expanded="false" aria-haspopup="menu" class="profile-menu__trigger" id="profile-menu-btn" type="button">
+            <span class="profile-menu__name">Reuel</span>
+            <span class="profile-menu__chevron">
+              <svg aria-hidden="true" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="16"><path d="m6 9 6 6 6-6"></path></svg>
+            </span>
+          </button>
+          <div class="dropdown-menu__panel" hidden="" id="profile-menu-panel" role="menu">
+            <div class="profile-menu__content">
+              <div class="profile-menu__theme-row">
+                <div class="profile-menu__theme-copy">
+                  <strong>Aparência</strong>
+                  <span>Modo noturno</span>
+                </div>
+                <div class="sky-toggle-wrap">
+                  <label class="sky-switch">
+                    <input aria-label="Modo noturno" id="sky-theme-toggle" role="switch" type="checkbox">
+                    <div aria-hidden="true" class="sky-container">
+                      <div class="sky-clouds"></div>
+                      <div class="sky-stars">
+                        <svg fill="none" viewBox="0 0 144 55"><path clip-rule="evenodd" d="M135.831 3.00688C135.055 3.85027 134.111 4.29946 133 4.35447C134.111 4.40947 135.055 4.85867 135.831 5.71123C136.607 6.55462 136.996 7.56303 136.996 8.72727C136.996 7.95722 137.172 7.25134 137.525 6.59129C137.886 5.93124 138.372 5.39954 138.98 5.00535C139.598 4.60199 140.268 4.39114 141 4.35447C139.88 4.2903 138.936 3.85027 138.16 3.00688C137.384 2.16348 136.996 1.16425 136.996 0C136.996 1.16425 136.607 2.16348 135.831 3.00688ZM31 23.3545C32.1114 23.2995 33.0551 22.8503 33.8313 22.0069C34.6075 21.1635 34.9956 20.1642 34.9956 19C34.9956 20.1642 35.3837 21.1635 36.1599 22.0069C36.9361 22.8503 37.8798 23.2903 39 23.3545C38.2679 23.3911 37.5976 23.602 36.9802 24.0053C36.3716 24.3995 35.8864 24.9312 35.5248 25.5913C35.172 26.2513 34.9956 26.9572 34.9956 27.7273C34.9956 26.563 34.6075 25.5546 33.8313 24.7112C33.0551 23.8587 32.1114 23.4095 31 23.3545ZM81 25.3545C82.1114 25.2995 83.0551 24.8503 83.8313 24.0069C84.6075 23.1635 84.9956 22.1642 84.9956 21C84.9956 22.1642 85.3837 23.1635 86.1599 24.0069C86.9361 24.8503 87.8798 25.2903 89 25.3545C88.2679 25.3911 87.5976 25.602 86.9802 26.0053C86.3716 26.3995 85.8864 26.9312 85.5248 27.5913C85.172 28.2513 84.9956 28.9572 84.9956 29.7273C84.9956 28.563 84.6075 27.5546 83.8313 26.7112C83.0551 25.8587 82.1114 25.4095 81 25.3545Z" fill="currentColor" fill-rule="evenodd"></path></svg>
+                      </div>
+                      <div class="sky-circle"><div class="sky-sunmoon"><div class="sky-moon"><div class="sky-spot"></div><div class="sky-spot"></div><div class="sky-spot"></div></div></div></div>
+                    </div>
+                  </label>
+                </div>
+              </div>
+              <div aria-hidden="true" class="profile-menu__divider"></div>
+              <a class="profile-menu__link" href="#lista">
+                <span>Trocar perfil</span>
+                <svg aria-hidden="true" fill="none" height="15" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="15"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+      <a class="books-link" href="#lista">
+        <span class="books-link__name">Livros</span>
+        <span class="books-link__icon">
+          <svg aria-hidden="true" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="16"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
+        </span>
+      </a>
+      <button class="hero-signout" type="button">Sair</button>
+    </nav>
+  </header>
+  <div class="hero-copy">
+    <h1 id="hero-title" tabindex="-1">O que fazer?</h1>
+    <p>Reúna ideias do que fazer, lugares para conhecer e coisas novas para aprender.</p>
+    <div class="hero-cta-wrap" id="hero-cta-trigger">
+      <doop-use component="Botão" id="x9klfa" tone="cta"></doop-use>
+    </div>
+  </div>
+  <a class="hero-scroll-cue" href="#lista">
+    Role para explorar
+    <svg aria-hidden="true" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="16"><path d="m6 9 6 6 6-6"></path></svg>
+  </a>
+</section>
+<div class="content-background"><div class="page-main" id="lista" style="position: static;">
+    <section class="stats-row" aria-label="Resumo das atividades e filtros por status" id="stats-row" style="border-radius: 10px; width: 1318px;">
+      <doop-use component="Indicador" id="dbmk5g" count="4" overrides="{&quot;iscp&quot;:{&quot;style&quot;:{&quot;text-align&quot;:&quot;left&quot;}},&quot;isic&quot;:{&quot;style&quot;:{&quot;border-radius&quot;:&quot;10px&quot;}},&quot;ubuc&quot;:{&quot;style&quot;:{&quot;border-radius&quot;:&quot;10px&quot;,&quot;justify-content&quot;:&quot;flex-start&quot;}}}"></doop-use>
+      <doop-use component="Indicador" id="v9p2vn" count="3" label="Em andamento" tone="blue" overrides="{&quot;ibsg&quot;:{&quot;style&quot;:{&quot;position&quot;:&quot;static&quot;,&quot;text-align&quot;:&quot;left&quot;}},&quot;iscp&quot;:{&quot;style&quot;:{&quot;text-align&quot;:&quot;left&quot;}},&quot;isic&quot;:{&quot;style&quot;:{&quot;border-radius&quot;:&quot;10px&quot;}},&quot;ubuc&quot;:{&quot;style&quot;:{&quot;justify-content&quot;:&quot;flex-start&quot;}}}"></doop-use>
+      <doop-use component="Indicador" id="6ffbag" count="2" label="Concluídas" tone="green" overrides="{&quot;iscp&quot;:{&quot;style&quot;:{&quot;text-align&quot;:&quot;left&quot;}},&quot;isic&quot;:{&quot;style&quot;:{&quot;border-radius&quot;:&quot;10px&quot;}},&quot;ubuc&quot;:{&quot;style&quot;:{&quot;border-radius&quot;:&quot;10px&quot;,&quot;justify-content&quot;:&quot;flex-start&quot;}}}"></doop-use>
+    </section>
+
+    <div class="section-heading" style="position: sticky;">
+        <div>
+          <h2 id="collection-heading" tabindex="-1" style="width: 129px;">Sua lista</h2>
+          
+        </div><span aria-label="9 atividades" class="heading-count" id="heading-count" style="flex: 0 0 auto; width: auto; height: auto; display: inline-flex; border-radius: 10px;">9</span>
+        
+        <button aria-label="Adicionar ideia" class="expanding-icon-button" id="collection-add-btn" type="button">
+          <svg aria-hidden="true" class="expanding-icon-button__icon" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" viewBox="0 0 24 24" width="16"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>
+          <span class="expanding-icon-button__label">Adicionar ideia</span>
+        </button>
+      </div><section aria-labelledby="collection-heading" class="collection-section">
+      
+
+      <div class="filters-panel">
+        <form aria-label="Pesquisar atividades" class="search-with-category" onsubmit="return false;" role="search">
+          <div class="search-with-category__category-wrap">
+            <div class="anim-dd" data-dd="category">
+              <button aria-expanded="false" aria-haspopup="listbox" aria-label="Filtrar por categoria" class="anim-dd__trigger" type="button">
+                <span class="anim-dd__value">Todas as categorias</span>
+                <span aria-hidden="true" class="anim-dd__chevron"><svg fill="none" height="12" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="12"><path d="m6 9 6 6 6-6"></path></svg></span>
+              </button>
+              <div class="anim-dd__menu" hidden="" role="listbox">
+                <button aria-selected="true" class="anim-dd__option" data-value="Todas" role="option" type="button"><span>Todas as categorias</span></button>
+                <button aria-selected="false" class="anim-dd__option" data-value="Livros" role="option" type="button"><span>Livros</span></button>
+                <button aria-selected="false" class="anim-dd__option" data-value="Filmes e séries" role="option" type="button"><span>Filmes e séries</span></button>
+                <button aria-selected="false" class="anim-dd__option" data-value="Cursos" role="option" type="button"><span>Cursos</span></button>
+                <button aria-selected="false" class="anim-dd__option" data-value="Projetos" role="option" type="button"><span>Projetos</span></button>
+                <button aria-selected="false" class="anim-dd__option" data-value="Lugares" role="option" type="button"><span>Lugares</span></button>
+                <button aria-selected="false" class="anim-dd__option" data-value="Anotações e observações" role="option" type="button"><span>Anotações e observações</span></button>
+                <button aria-selected="false" class="anim-dd__option" data-value="Financeiro" role="option" type="button"><span>Financeiro</span></button>
+                <button aria-selected="false" class="anim-dd__option" data-value="Dev&amp;TI" role="option" type="button"><span>Dev&amp;TI</span></button>
+              </div>
+            </div>
+          </div>
+          <div class="search-with-category__query">
+            <input autocomplete="off" class="search-with-category__input" id="search-input" placeholder="Buscar" type="text">
+            <button aria-label="Limpar pesquisa" class="clear-search" hidden="" id="clear-search-btn" type="button">
+              <svg aria-hidden="true" fill="none" height="14" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="14"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+            </button>
+          </div>
+          <button aria-label="Pesquisar atividades" class="search-with-category__submit" type="submit">
+            <svg aria-hidden="true" fill="none" height="17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="17"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+          </button>
+        </form>
+
+        <div class="status-filter-wrap">
+          <svg aria-hidden="true" fill="none" height="14" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" viewBox="0 0 24 24" width="14"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon></svg>
+          <div class="anim-dd" data-dd="status">
+            <button aria-expanded="false" aria-haspopup="listbox" aria-label="Filtrar por status" class="anim-dd__trigger" type="button">
+              <span class="anim-dd__value">Todos os status</span>
+              <span aria-hidden="true" class="anim-dd__chevron"><svg fill="none" height="12" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="12"><path d="m6 9 6 6 6-6"></path></svg></span>
+            </button>
+            <div class="anim-dd__menu" hidden="" role="listbox">
+              <button aria-selected="true" class="anim-dd__option" data-value="Todos" role="option" type="button"><span>Todos os status</span></button>
+              <button aria-selected="false" class="anim-dd__option" data-value="Quero fazer" role="option" type="button"><span>Quero fazer</span></button>
+              <button aria-selected="false" class="anim-dd__option" data-value="Em andamento" role="option" type="button"><span>Em andamento</span></button>
+              <button aria-selected="false" class="anim-dd__option" data-value="Concluído" role="option" type="button"><span>Concluído</span></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="priority-filter-wrap">
+          <svg aria-hidden="true" fill="none" height="14" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" viewBox="0 0 24 24" width="14"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"></path><line x1="4" x2="4" y1="22" y2="15"></line></svg>
+          <div class="anim-dd" data-dd="priority">
+            <button aria-expanded="false" aria-haspopup="listbox" aria-label="Filtrar por prioridade" class="anim-dd__trigger" type="button">
+              <span class="anim-dd__value">Todas as prioridades</span>
+              <span aria-hidden="true" class="anim-dd__chevron"><svg fill="none" height="12" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="12"><path d="m6 9 6 6 6-6"></path></svg></span>
+            </button>
+            <div class="anim-dd__menu" hidden="" role="listbox">
+              <button aria-selected="true" class="anim-dd__option" data-value="Todas" role="option" type="button"><span>Todas as prioridades</span></button>
+              <button aria-selected="false" class="anim-dd__option" data-value="A" role="option" type="button"><span>A · Alta</span></button>
+              <button aria-selected="false" class="anim-dd__option" data-value="B" role="option" type="button"><span>B · Média</span></button>
+              <button aria-selected="false" class="anim-dd__option" data-value="C" role="option" type="button"><span>C · Baixa</span></button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="cards-area">
+        <div aria-label="Atividades por status" class="activity-status-groups">
+          <details class="activity-status-group activity-status-group--inProgress" open="" data-group="Em andamento">
+            <summary>
+              <span class="activity-status-group__icon activity-status-group__icon--inProgress" style="width: 37px; flex: 0 0 auto; height: 37px; border-radius: 10px; margin-left: -6px;">
+                <svg aria-hidden="true" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" viewBox="0 0 24 24" width="16"><path class="clock-face" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"></path></svg>
+              </span>
+              <span class="activity-status-group__copy">
+                <span class="activity-status-group__title">Em andamento</span>
+                <span class="activity-status-group__count">3 atividades</span>
+              </span>
+              <svg aria-hidden="true" class="activity-status-group__chevron" fill="none" height="17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="17"><path d="m6 9 6 6 6-6"></path></svg>
+            </summary>
+            <div class="activity-status-group__content">
+              <div aria-label="Atividades: Em andamento" class="expanding-cards">
+                <doop-use component="Cartão de atividade" id="7yyc4s" cat="places" category="Lugares" description="Mapear cafés, trilhas na serra gaúcha e passeios de trem para o próximo feriado prolongado." expanded="true" image="/a/slvTLB_rXM.webp" title="Organizar roteiro de viagem ao Sul"></doop-use>
+                <doop-use component="Cartão de atividade" id="ijl7hk" cat="dev-ti" category="Dev&amp;TI" description="Sincronizar tokens, componentes animados e telas responsivas do workspace." image="/a/3bb4_r9FhM.webp" show-recurrence="true" title="Publicar sistema de design no Doop"></doop-use>
+                <doop-use component="Cartão de atividade" id="a251zz" cat="books" category="Livros" description="Reservar vinte minutos toda noite antes de dormir para avançar um capítulo." image="/a/rEz_iXdX6a.webp" prio="b" priority="B · Média" recurrence="Diário" show-recurrence="true" title="Ler Cem Anos de Solidão"></doop-use>
+              </div>
+            </div>
+          </details>
+          <details class="activity-status-group activity-status-group--planned" data-group="Quero fazer" open="">
+            <summary>
+              <span class="activity-status-group__icon activity-status-group__icon--planned" style="width: 37px; flex: 0 0 auto; height: 37px; border-radius: 10px; margin-left: -6px;">
+                <svg aria-hidden="true" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="16"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path stroke-dasharray="60" d="M12 3c4.97 0 9 4.03 9 9c0 4.97 -4.03 9 -9 9c-4.97 0 -9 -4.03 -9 -9c0 -4.97 4.03 -9 9 -9Z"><animate fill="freeze" attributeName="stroke-dashoffset" dur="0.6s" values="60;0"></animate></path><path stroke-dasharray="18" stroke-dashoffset="18" d="M9 10c0 -1.66 1.34 -3 3 -3c1.66 0 3 1.34 3 3c0 0.98 -0.47 1.85 -1.2 2.4c-0.73 0.55 -1.3 0.6 -1.8 1.6"><animate fill="freeze" attributeName="stroke-dashoffset" begin="0.7s" dur="0.3s" to="0"></animate></path><path stroke-dasharray="4" stroke-dashoffset="4" d="M12 17v0.01"><animate fill="freeze" attributeName="stroke-dashoffset" begin="0.7s" dur="0.2s" to="0"></animate></path></g></svg>
+              </span>
+              <span class="activity-status-group__copy">
+                <span class="activity-status-group__title">Quero fazer</span>
+                <span class="activity-status-group__count">4 atividades</span>
+              </span>
+              <svg aria-hidden="true" class="activity-status-group__chevron" fill="none" height="17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="17"><path d="m6 9 6 6 6-6"></path></svg>
+            </summary>
+            <div class="activity-status-group__content">
+              <div aria-label="Atividades: Quero fazer" class="expanding-cards">
+                <doop-use component="Cartão de atividade" id="3zfkyh" cat="courses" category="Cursos" description="Explorar shaders GLSL aplicados a interfaces interativas e microanimações." image="/a/MqXnPWNRIX.webp" status="Quero fazer" status-tone="planned" title="Curso de WebGL e Shaders criativos" overrides="{&quot;ccov&quot;:{&quot;style&quot;:{&quot;border-radius&quot;:&quot;10px&quot;,&quot;flex&quot;:&quot;0 0 auto&quot;,&quot;height&quot;:&quot;278px&quot;,&quot;width&quot;:&quot;324px&quot;}},&quot;prds&quot;:{&quot;style&quot;:{&quot;border-radius&quot;:&quot;10px&quot;}}}"></doop-use>
+                <doop-use component="Cartão de atividade" id="awgon2" cat="films" category="Filmes e séries" description="Assistir A Viagem de Chihiro, Princesa Mononoke e O Castelo Animado." image="/a/3IK_o461xE.webp" prio="b" priority="B · Média" status="Quero fazer" status-tone="planned" title="Maratona Studio Ghibli no fim de semana" overrides="{&quot;ccov&quot;:{&quot;style&quot;:{&quot;flex&quot;:&quot;0 0 auto&quot;,&quot;height&quot;:&quot;291px&quot;,&quot;width&quot;:&quot;327px&quot;}}}"></doop-use>
+                <doop-use component="Cartão de atividade" id="2u6i7p" cat="financeiro" category="Financeiro" description="Conferir rendimento e ajustar meta de reserva no primeiro dia útil." image="/a/FdraLXCbCw.webp" recurrence="Mensal" show-recurrence="true" status="Quero fazer" status-tone="planned" title="Revisar aportes da reserva mensal"></doop-use>
+                <doop-use component="Cartão de atividade" id="dfh0vg" cat="notes" category="Anotações e observações" description="Registrar referências de tipografia, glassmorphism e ritmo de leitura." image="/a/PTr3l93ACJ.webp" prio="c" priority="C · Baixa" status="Quero fazer" status-tone="planned" title="Caderno de ideias de interface"></doop-use>
+              </div>
+            </div>
+          </details>
+
+          <details class="activity-status-group activity-status-group--complete" data-group="Concluído">
+            <summary>
+              <span class="activity-status-group__icon activity-status-group__icon--complete" style="width: 37px; flex: 0 0 auto; height: 37px; border-radius: 10px; margin-left: -6px;">
+                <svg aria-hidden="true" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="16"><path stroke-dasharray="60" d="M21 12c0 4.97 -4.03 9 -9 9c-4.97 0 -9 -4.03 -9 -9c0 -4.97 4.03 -9 9 -9c4.97 0 9 4.03 9 9Z"><animate fill="freeze" attributeName="stroke-dashoffset" dur="0.6s" values="60;0"></animate></path><path stroke-dasharray="8" stroke-dashoffset="8" d="M12 14l-3 -3M12 14l3 -3"><animate fill="freeze" attributeName="stroke-dashoffset" begin="0.7s" dur="0.4s" to="0"></animate></path></svg>
+              </span>
+              <span class="activity-status-group__copy">
+                <span class="activity-status-group__title">Concluídos</span>
+                <span class="activity-status-group__count">2 atividades</span>
+              </span>
+              <svg aria-hidden="true" class="activity-status-group__chevron" fill="none" height="17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="17"><path d="m6 9 6 6 6-6"></path></svg>
+            </summary>
+            <div class="activity-status-group__content">
+              <div aria-label="Atividades: Concluídos" class="expanding-cards">
+                <doop-use component="Cartão de atividade" id="zxut34" description="Exportação validada com histórico de conclusões e recorrência." status="Concluído" status-tone="done" title="Configurar backup automático em JSON"></doop-use>
+                <doop-use component="Cartão de atividade" id="vz68h9" cat="other" category="Outros" description="Separar títulos já lidos e destacar próximas leituras." image="/a/b9xPakOumi.webp" prio="b" priority="B · Média" status="Concluído" status-tone="done" title="Organizar estante de livros e discos"></doop-use>
+              </div>
+            </div>
+          </details>
+        </div>
+
+        
+      </div>
+    </section>
+  </div>
+  <div aria-hidden="true" class="content-background__glow"></div>
+  
+
+  <footer class="footer" id="rodape">
+    <nav aria-label="Links do rodapé" class="footer-icon-nav">
+      <a aria-label="GitHub de Reuel Garcês" class="footer-icon-link" href="https://github.com/ReuelGarces" rel="noopener noreferrer" target="_blank" title="GitHub">
+        <svg aria-hidden="true" fill="currentColor" height="21" viewBox="0 0 24 24" width="21"><path d="M12 .75a11.25 11.25 0 0 0-3.558 21.923c.563.104.768-.244.768-.542 0-.267-.01-.975-.015-1.914-3.13.68-3.791-1.508-3.791-1.508-.512-1.3-1.25-1.646-1.25-1.646-1.022-.699.078-.685.078-.685 1.13.08 1.725 1.16 1.725 1.16 1.005 1.723 2.637 1.225 3.278.937.102-.728.393-1.225.715-1.507-2.498-.284-5.124-1.249-5.124-5.562 0-1.229.44-2.232 1.16-3.019-.116-.285-.503-1.43.11-2.98 0 0 .945-.302 3.094 1.153A10.79 10.79 0 0 1 12 6.18c.956.004 1.918.13 2.816.379 2.148-1.455 3.09-1.153 3.09-1.153.615 1.55.228 2.695.112 2.98.722.787 1.159 1.79 1.159 3.019 0 4.324-2.63 5.275-5.136 5.554.404.35.764 1.042.764 2.1 0 1.516-.014 2.74-.014 3.112 0 .301.203.651.774.54A11.25 11.25 0 0 0 12 .75Z"></path></svg>
+      </a>
+      <a aria-label="Voltar ao início" class="footer-icon-link footer-icon-link--home" href="#inicio" id="back-to-top-btn" title="Início">
+        <svg aria-hidden="true" fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" viewBox="0 0 24 24" width="21"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"></path><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>
+      </a>
+      <a aria-label="LinkedIn" class="footer-icon-link" href="https://www.linkedin.com/in/reuel-garces" rel="noopener noreferrer" target="_blank" title="LinkedIn">
+        <svg aria-hidden="true" fill="currentColor" height="21" viewBox="0 0 24 24" width="21"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93zM6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37z"></path></svg>
+      </a>
+    </nav>
+    <p class="footer-note">© Reuel Garcês. Todos os direitos reservados.</p>
+  </footer>
+</div>
+
+<dialog aria-labelledby="activity-dialog-title" class="activity-dialog" id="activity-dialog">
+  <div class="dialog-content">
+    <div class="dialog-heading">
+      <h2 id="activity-dialog-title">Nova atividade</h2>
+      <button aria-label="Fechar formulário" class="dialog-close" id="dialog-close-btn" type="button">
+        <svg aria-hidden="true" fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="18"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+      </button>
+    </div>
+    <form class="activity-form" id="activity-form">
+      <label class="form-field form-field--wide">
+        <span>Título</span>
+        <input id="dialog-title-input" placeholder="Ex.: Ler Cem Anos de Solidão" required="" type="text">
+      </label>
+      <label class="form-field">
+        <span>Categoria</span>
+        <select id="dialog-category-input">
+          <option>Livros</option><option>Filmes e séries</option><option>Cursos</option><option>Projetos</option>
+          <option>Lugares</option><option>Anotações e observações</option><option>Financeiro</option><option>Dev&amp;TI</option><option>Outros</option>
+        </select>
+      </label>
+      <label class="form-field">
+        <span>Status</span>
+        <select id="dialog-status-input">
+          <option>Quero fazer</option><option>Em andamento</option><option>Concluído</option>
+        </select>
+      </label>
+      <div class="scheduler form-field--wide">
+        <div class="scheduler__header">
+          <div>
+            <h3>Repetir atividade</h3>
+            <p>Agende uma recorrência automática após concluir.</p>
+          </div>
+          <button aria-checked="false" class="scheduler__switch" id="scheduler-switch" role="switch" type="button">
+            <span class="scheduler__switch-thumb"></span>
+          </button>
+        </div>
+        <div class="scheduler__day-list">
+          <button class="scheduler__day is-selected" type="button">Dom</button>
+          <button class="scheduler__day" type="button">Seg</button>
+          <button class="scheduler__day" type="button">Ter</button>
+          <button class="scheduler__day is-selected" type="button">Qua</button>
+          <button class="scheduler__day" type="button">Qui</button>
+          <button class="scheduler__day" type="button">Sex</button>
+          <button class="scheduler__day" type="button">Sáb</button>
+        </div>
+      </div>
+      <div class="dialog-actions form-field--wide">
+        <doop-use component="Botão" id="tlzl5y" label="Cancelar" tone="ghost"></doop-use>
+        <doop-use component="Botão" id="z44b7d" label="Salvar ideia"></doop-use>
+      </div>
+    </form>
+  </div>
+</dialog>
+</main>
+
+<script>
+(() => {
+  // 1. LiveOrb WebGL shader with mouse gaze tracking & natural blinking
+  const orbWrap = document.querySelector("[data-live-orb]");
+  const orbCanvas = orbWrap && orbWrap.querySelector("canvas");
+  if (orbWrap && orbCanvas) {
+    const gl = orbCanvas.getContext("webgl", { alpha: true, antialias: false, depth: false, stencil: false, premultipliedAlpha: false });
+    if (gl) {
+      const vsSrc = "attribute vec2 a_p; void main(){ gl_Position = vec4(a_p, 0.0, 1.0); }";
+      const fsSrc = `precision highp float;
+        uniform vec2 u_res; uniform vec2 u_look; uniform float u_blink;
+        vec3 orient(vec3 p, vec2 look){
+          float y = look.x * 0.92, pt = -look.y * 0.78;
+          float cy = cos(y), sy = sin(y), cp = cos(pt), sp = sin(pt);
+          vec3 q = vec3(p.x, p.y*cp - p.z*sp, p.y*sp + p.z*cp);
+          return vec3(q.x*cy + q.z*sy, q.y, -q.x*sy + q.z*cy);
+        }
+        float eyeMask(vec3 n, vec3 e, vec3 r, vec3 u, float hh, float rad){
+          float f = dot(n, e), x = dot(n, r) - dot(e, r), y = dot(n, u) - dot(e, u);
+          y -= clamp(y, -hh, hh);
+          return (1.0 - smoothstep(-0.01, 0.01, length(vec2(x, y)) - rad)) * smoothstep(0.12, 0.32, f);
+        }
+        void main(){
+          vec2 uv = (gl_FragCoord.xy / u_res.xy) * 2.0 - 1.0;
+          uv.x *= u_res.x / max(u_res.y, 1.0);
+          vec2 p = uv / 0.94;
+          float r2 = dot(p, p), edge = 1.0 - smoothstep(0.985, 1.012, sqrt(max(r2, 0.0)));
+          if (edge <= 0.001) { gl_FragColor = vec4(0.0); return; }
+          vec3 n = normalize(vec3(p, sqrt(max(1.0 - r2, 0.0))));
+          vec2 lk = length(u_look) > 1.0 ? normalize(u_look) : u_look;
+          vec3 r = orient(vec3(1.0,0.0,0.0), lk), u = orient(vec3(0.0,1.0,0.0), lk);
+          float hh = mix(0.128, 0.012, u_blink), rad = mix(0.054, 0.062, u_blink);
+          float eyes = max(eyeMask(n, orient(normalize(vec3(-0.32,0.08,1.0)), lk), r, u, hh, rad), eyeMask(n, orient(normalize(vec3(0.32,0.08,1.0)), lk), r, u, hh, rad));
+          gl_FragColor = vec4(mix(vec3(0.49, 0.43, 0.72), vec3(1.0), clamp(eyes, 0.0, 1.0)), edge);
+        }`;
+      const compile = (type, src) => {
+        const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s;
+      };
+      const prog = gl.createProgram();
+      gl.attachShader(prog, compile(gl.VERTEX_SHADER, vsSrc));
+      gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, fsSrc));
+      gl.linkProgram(prog);
+      gl.useProgram(prog);
+      const buf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, -1,1, 1,-1, 1,1]), gl.STATIC_DRAW);
+      const loc = gl.getAttribLocation(prog, "a_p");
+      gl.enableVertexAttribArray(loc);
+      gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+      const fb = orbWrap.querySelector(".profile-orb__fallback");
+      if (fb) fb.style.display = "none";
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      orbCanvas.width = Math.floor(42 * dpr); orbCanvas.height = Math.floor(42 * dpr);
+      gl.viewport(0, 0, orbCanvas.width, orbCanvas.height);
+      const uRes = gl.getUniformLocation(prog, "u_res");
+      const uLook = gl.getUniformLocation(prog, "u_look");
+      const uBlink = gl.getUniformLocation(prog, "u_blink");
+      let look = { x: 0, y: 0.08 }, target = { x: 0, y: 0.08 }, glance = { x: 0, y: 0.08 };
+      let pointerAt = -Infinity, nextGlance = 800, nextBlink = 2000, blinkAt = -1e4, clock = 0, last = performance.now();
+      window.addEventListener("pointermove", (e) => {
+        const rect = orbWrap.getBoundingClientRect();
+        if (!rect.width) return;
+        target.x = Math.max(-1, Math.min(1, (e.clientX - (rect.left + rect.width / 2)) / (rect.width / 2)));
+        target.y = Math.max(-1, Math.min(1, (rect.top + rect.height / 2 - e.clientY) / (rect.height / 2)));
+        pointerAt = performance.now();
+      }, { passive: true });
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+      function tick(now) {
+        const dt = Math.min(50, Math.max(0, now - last)); last = now;
+        if (!reduce.matches) clock += dt;
+        const steering = now - pointerAt < 3000;
+        if (!steering && clock >= nextGlance) {
+          glance.x = Math.random() < 0.3 ? 0 : (Math.random() * 2 - 1) * 0.8;
+          glance.y = Math.random() < 0.3 ? 0.08 : (Math.random() * 2 - 1) * 0.5;
+          nextGlance = clock + 900 + Math.random() * 2100;
+        }
+        const g = steering ? target : (reduce.matches ? { x: 0, y: 0.08 } : glance);
+        look.x += (g.x - look.x) * (steering ? 0.16 : 0.1);
+        look.y += (g.y - look.y) * (steering ? 0.16 : 0.1);
+        if (!reduce.matches && clock >= nextBlink) { blinkAt = clock; nextBlink = clock + 2200 + Math.random() * 3800; }
+        const bt = (clock - blinkAt) / 1000;
+        const b = bt < 0.055 ? bt / 0.055 : bt < 0.1 ? 1 : bt < 0.18 ? 1 - (bt - 0.1) / 0.08 : 0;
+        gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+        gl.uniform2f(uRes, orbCanvas.width, orbCanvas.height);
+        gl.uniform2f(uLook, look.x, look.y);
+        gl.uniform1f(uBlink, Math.max(0, b));
+        gl.drawArrays(gl.TRIANGLES, 0, 6);
+        if (!reduce.matches) requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    }
+  }
+
+  // 2. Profile Menu & SkyToggle Dark Mode
+  const menuBtn = document.getElementById("profile-menu-btn");
+  const menuPanel = document.getElementById("profile-menu-panel");
+  const skyToggle = document.getElementById("sky-theme-toggle");
+  if (menuBtn && menuPanel) {
+    menuBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const open = menuBtn.getAttribute("aria-expanded") === "true";
+      menuBtn.setAttribute("aria-expanded", String(!open));
+      menuPanel.hidden = open;
+    });
+    document.addEventListener("click", (e) => {
+      if (!menuPanel.hidden && !menuPanel.contains(e.target) && !menuBtn.contains(e.target)) {
+        menuBtn.setAttribute("aria-expanded", "false");
+        menuPanel.hidden = true;
+      }
+    });
+  }
+  if (skyToggle) {
+    skyToggle.addEventListener("change", () => {
+      if (skyToggle.checked) {
+        document.documentElement.setAttribute("data-doop-theme", "dark");
+        document.documentElement.setAttribute("data-theme", "dark");
+      } else {
+        document.documentElement.removeAttribute("data-doop-theme");
+        document.documentElement.removeAttribute("data-theme");
+      }
+    });
+  }
+
+  // 3. ExpandingCards click-to-expand & filter/stats logic
+  const cards = Array.from(document.querySelectorAll(".oq-card"));
+  cards.forEach((card) => {
+    const cover = card.querySelector(".oq-card__cover");
+    if (cover) {
+      cover.addEventListener("click", () => {
+        const isOpen = card.getAttribute("data-expanded") === "true";
+        const group = card.closest(".expanding-cards");
+        if (group) group.querySelectorAll(".oq-card").forEach((c) => c.setAttribute("data-expanded", "false"));
+        card.setAttribute("data-expanded", String(!isOpen));
+      });
+    }
+  });
+
+  // 4. AnimatedDropdowns & Search filtering
+  let filters = { category: "Todas", status: "Todos", priority: "Todas", search: "" };
+  function applyFilters() {
+    let visibleTotal = 0;
+    document.querySelectorAll(".activity-status-group").forEach((group) => {
+      const groupStatus = group.getAttribute("data-group");
+      let groupVisible = 0;
+      group.querySelectorAll(".oq-card").forEach((card) => {
+        const cat = card.querySelector(".oq-card__cat")?.textContent?.trim() || "";
+        const title = (card.querySelector(".oq-card__title")?.textContent || "").toLowerCase();
+        const prio = (card.querySelector(".oq-card__prio")?.textContent || "").charAt(0);
+        const ok = (filters.category === "Todas" || cat === filters.category)
+          && (filters.status === "Todos" || groupStatus === filters.status)
+          && (filters.priority === "Todas" || prio === filters.priority)
+          && (!filters.search || title.includes(filters.search.toLowerCase()));
+        card.style.display = ok ? "" : "none";
+        if (ok) { groupVisible++; visibleTotal++; }
+      });
+      group.style.display = groupVisible > 0 ? "" : "none";
+      const cntEl = group.querySelector(".activity-status-group__count");
+      if (cntEl) cntEl.textContent = groupVisible + (groupVisible === 1 ? " atividade" : " atividades");
+    });
+    const hc = document.getElementById("heading-count");
+    const fc = document.getElementById("footnote-count");
+    if (hc) hc.textContent = String(visibleTotal);
+    if (fc) fc.textContent = visibleTotal + (visibleTotal === 1 ? " ideia guardada" : " ideias guardadas");
+  }
+
+  document.querySelectorAll(".anim-dd").forEach((dd) => {
+    const trigger = dd.querySelector(".anim-dd__trigger");
+    const menu = dd.querySelector(".anim-dd__menu");
+    const valSpan = dd.querySelector(".anim-dd__value");
+    const key = dd.getAttribute("data-dd");
+    trigger.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const willOpen = menu.hidden;
+      document.querySelectorAll(".anim-dd").forEach((other) => {
+        other.classList.remove("is-open");
+        other.querySelector(".anim-dd__menu").hidden = true;
+        other.querySelector(".anim-dd__trigger").setAttribute("aria-expanded", "false");
+      });
+      if (willOpen) {
+        dd.classList.add("is-open");
+        menu.hidden = false;
+        trigger.setAttribute("aria-expanded", "true");
+      }
+    });
+    dd.querySelectorAll(".anim-dd__option").forEach((opt) => {
+      opt.addEventListener("click", () => {
+        dd.querySelectorAll(".anim-dd__option").forEach((o) => o.setAttribute("aria-selected", "false"));
+        opt.setAttribute("aria-selected", "true");
+        valSpan.textContent = opt.textContent.trim();
+        filters[key] = opt.getAttribute("data-value");
+        dd.classList.remove("is-open");
+        menu.hidden = true;
+        trigger.setAttribute("aria-expanded", "false");
+        applyFilters();
+      });
+    });
+  });
+  document.addEventListener("click", () => {
+    document.querySelectorAll(".anim-dd").forEach((dd) => {
+      dd.classList.remove("is-open");
+      dd.querySelector(".anim-dd__menu").hidden = true;
+      dd.querySelector(".anim-dd__trigger").setAttribute("aria-expanded", "false");
+    });
+  });
+
+  const searchInput = document.getElementById("search-input");
+  const clearBtn = document.getElementById("clear-search-btn");
+  if (searchInput && clearBtn) {
+    searchInput.addEventListener("input", () => {
+      filters.search = searchInput.value.trim();
+      clearBtn.hidden = !filters.search;
+      applyFilters();
+    });
+    clearBtn.addEventListener("click", () => {
+      searchInput.value = "";
+      filters.search = "";
+      clearBtn.hidden = true;
+      applyFilters();
+    });
+  }
+
+  // Stats strip interactive filtering
+  const statBtns = Array.from(document.querySelectorAll("#stats-row .oq-stat"));
+  const statStatuses = ["Quero fazer", "Em andamento", "Concluído"];
+  statBtns.forEach((btn, idx) => {
+    btn.addEventListener("click", () => {
+      const targetStatus = statStatuses[idx];
+      const active = filters.status === targetStatus;
+      filters.status = active ? "Todos" : targetStatus;
+      statBtns.forEach((b, j) => b.setAttribute("data-active", String(!active && j === idx)));
+      if (!active) {
+        const g = document.querySelector(`.activity-status-group[data-group="${targetStatus}"]`);
+        if (g) g.open = true;
+      }
+      applyFilters();
+    });
+  });
+
+  // 5. ActivityDialog & Scheduler interactivity
+  const dialog = document.getElementById("activity-dialog");
+  const openDialog = (titleText) => {
+    const h2 = document.getElementById("activity-dialog-title");
+    if (h2) h2.textContent = titleText ? "Editar atividade" : "Nova atividade";
+    const inp = document.getElementById("dialog-title-input");
+    if (inp) inp.value = titleText || "";
+    if (dialog && typeof dialog.showModal === "function") dialog.showModal();
+  };
+  document.getElementById("hero-cta-trigger")?.addEventListener("click", () => openDialog(""));
+  document.getElementById("collection-add-btn")?.addEventListener("click", () => openDialog(""));
+  document.getElementById("dialog-close-btn")?.addEventListener("click", () => dialog?.close());
+  document.getElementById("dialog-cancel-btn")?.addEventListener("click", () => dialog?.close());
+  document.getElementById("dialog-save-btn")?.addEventListener("click", () => dialog?.close());
+  document.querySelectorAll(".oq-card__iconbtn:not(.oq-card__iconbtn--danger)").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const t = btn.closest(".oq-card")?.querySelector(".oq-card__title")?.textContent?.trim() || "";
+      openDialog(t);
+    });
+  });
+  const schedSwitch = document.getElementById("scheduler-switch");
+  schedSwitch?.addEventListener("click", () => {
+    const on = schedSwitch.getAttribute("aria-checked") === "true";
+    schedSwitch.setAttribute("aria-checked", String(!on));
+  });
+  document.querySelectorAll(".scheduler__day").forEach((day) => {
+    day.addEventListener("click", () => day.classList.toggle("is-selected"));
+  });
+  document.getElementById("back-to-top-btn")?.addEventListener("click", (e) => {
+    e.preventDefault();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+})();
+</script>
+
+</body></html>

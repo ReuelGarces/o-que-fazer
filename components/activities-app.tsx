@@ -48,6 +48,7 @@ import Link from "next/link";
 import { ProfileOrb } from "@/components/ui/profile-orb";
 import { api, type Profile } from "@/lib/api";
 import { Button } from "@/components/ui/button";
+import { ActivityStatusIcon, LocationMark } from "@/components/ui/activity-icons";
 import Footer from "@/components/ui/footer";
 import { BackgroundGradientGlow } from "@/components/ui/background-gradient-glow";
 import { Callout, type CalloutTone } from "@/components/ui/callout";
@@ -454,14 +455,12 @@ function ActivityDialog({
 function ActivityStat({
   label,
   value,
-  icon: Icon,
   tone,
   active,
   onClick,
 }: {
   label: string;
   value: number;
-  icon: typeof CircleHelp;
   tone: "sand" | "blue" | "green";
   active: boolean;
   onClick: () => void;
@@ -475,7 +474,7 @@ function ActivityStat({
       type="button"
     >
       <span className={`stat-icon stat-icon--${tone}`}>
-        <Icon aria-hidden="true" size={17} strokeWidth={1.8} />
+        <ActivityStatusIcon tone={tone} />
       </span>
       <span className="stat-copy">
         <span className="stat-number">{value}</span>
@@ -720,7 +719,7 @@ function ActivitiesAppContent({ profile }: { profile: Profile }) {
         <div aria-hidden="true" className="hero-grid">{Array.from({ length: 5 }, (_, index) => <span key={index} />)}</div>
         <header className="topbar hero-topbar">
           <a aria-label="O que fazer? — início" className="brand" href="#inicio">
-            <span className="brand-mark"><Compass aria-hidden="true" size={18} strokeWidth={1.7} /></span>
+            <span className="brand-mark"><LocationMark /></span>
             <span>o que fazer<span className="brand-period">.</span></span>
           </a>
           <nav aria-label="Ações da lista" className="topbar-actions">
@@ -821,7 +820,6 @@ function ActivitiesAppContent({ profile }: { profile: Profile }) {
         <section aria-label="Resumo das atividades e filtros por status" className="stats-row">
           <ActivityStat
             active={statusFilter === "Quero fazer"}
-            icon={CircleHelp}
             label="Quero fazer"
             onClick={() => toggleStatusFilter("Quero fazer")}
             tone="sand"
@@ -829,7 +827,6 @@ function ActivitiesAppContent({ profile }: { profile: Profile }) {
           />
           <ActivityStat
             active={statusFilter === "Em andamento"}
-            icon={Clock3}
             label="Em andamento"
             onClick={() => toggleStatusFilter("Em andamento")}
             tone="blue"
@@ -837,7 +834,6 @@ function ActivitiesAppContent({ profile }: { profile: Profile }) {
           />
           <ActivityStat
             active={statusFilter === "Concluído"}
-            icon={CheckCircle2}
             label="Concluídas"
             onClick={() => toggleStatusFilter("Concluído")}
             tone="green"
@@ -864,7 +860,6 @@ function ActivitiesAppContent({ profile }: { profile: Profile }) {
           <div className="section-heading">
             <div>
               <h2 id="collection-heading" tabIndex={-1}>Sua lista</h2>
-              <p>Ideias para viver, aprender e realizar.</p>
             </div>
             {hasActivities && (
               <span aria-label={`${filteredCount} atividades`} className="heading-count">
@@ -944,7 +939,6 @@ function ActivitiesAppContent({ profile }: { profile: Profile }) {
               <>
                 <div aria-label="Atividades por status" className="activity-status-groups">
                   {visibleStatusGroups.map((group) => {
-                    const Icon = group.icon;
                     return (
                       <details
                         className={`activity-status-group activity-status-group--${group.id}`}
@@ -960,7 +954,7 @@ function ActivitiesAppContent({ profile }: { profile: Profile }) {
                       >
                         <summary>
                           <span className={`activity-status-group__icon activity-status-group__icon--${group.id}`}>
-                            <Icon aria-hidden="true" size={16} strokeWidth={1.8} />
+                            <ActivityStatusIcon size={16} tone={group.id === "inProgress" ? "blue" : group.id === "planned" ? "sand" : "green"} />
                           </span>
                           <span className="activity-status-group__copy">
                             <span className="activity-status-group__title">{group.label}</span>
@@ -1000,12 +994,6 @@ function ActivitiesAppContent({ profile }: { profile: Profile }) {
                     );
                   })}
                 </div>
-                {filteredCount > 0 && (
-                  <div className="cards-footnote">
-                    <span><span className="footnote-dot" /> {activeFilters ? `${filteredCount} ${filteredCount === 1 ? "resultado" : "resultados"}` : `${activities.length} ${activities.length === 1 ? "ideia guardada" : "ideias guardadas"}`}</span>
-                    <span>Passe o cursor ou toque em um card para ver detalhes</span>
-                  </div>
-                )}
               </>
             ) : loaded && activities.length === 0 ? (
               <div className="empty-state">
